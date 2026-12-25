@@ -1,0 +1,279 @@
+% !TeX root = ../main.tex
+% Add the above to each chapter to make compiling the PDF easier in some editors.
+
+\chapter{Results}\label{chap:results}
+This chapter reports the results you achieved. It does not matter whether the results are positive or negative, all results are valuable if they contribute to understanding the research problem. The focus of this chapter is on clear and objective reporting, not interpretation or speculation. Interpretation and implications belong in the Discussion chapter. \\
+
+\textbf{General guidelines:}
+\begin{itemize}
+    \item Organize the results in a clear and logical way (e.g., following the structure of the Method chapter or the overall research objectives).
+    \item Report the relevant results of your approaches clearly and objectively.
+    \item Present your findings factually. Do not interpret or explain them here, simply describe what was observed.
+    \item Use figures, tables, and plots to summarize results where appropriate, and always reference them in the text.
+    \item Don't underestimate the time you need to create plots for your results.
+    \item If specific parameters, configurations, or conditions are shown, be able to justify why these were chosen and why others were omitted.
+    \item usual tense = present (e.g., Figure 4.1 illustrates…), talking about what you've done: tense = simple (e.g., We trained the model using…).
+\end{itemize}
+
+
+\textbf{Recommended length:}
+\begin{itemize}
+    \item Bachelor: 5-6 pages
+    \item Master: 5-7 pages
+\end{itemize}
+\section{Summary}
+The results achieved for the method presented in this thesis were evaluated on the kitti odometry(cite needed) dataset containing large scale outdoor scenes, as these environments match the intended use case for the methodoligy. The results section is comprised of several sections, which aim to evaluate different aspects of the methods performance. First the previously introduced gaussian correction step will be evaluated in its efficacy in approximating the desired image crop. Second, the parameters and options mentioned in the methodoligy section are evaluated as part of an ablation study. The experiments in both of these section were performed on a single scene, for the purpose of comparability, as well as computational constraints. The selected reference scene is kitti sequence 10, an urban driving sequence of 1201 images. Focusing on this sequence also allows for in depth analysis of the reconstructions efficacy over time. The final section details the methods performance compared against state of the art methods, performed on the entire kitti odometry dataset.
+\section{Evaluation of Gaussian correction}
+The transformation and correction of the originally unposed initilized Gaussians is the key step the proposed method is built around. This correction is applied to the initilized Gaussians by injecting depth information and a global position. The aim being that a render of corrected Gaussians is equivilant to the image crop, which was used as input for initializing the Gaussians\ref{eq:equiv}. This section evaluates the correction step, by comparing the original image crop, to the render of the corrected gaussians. The evaulation was performed for kitti sequence 10 and quantifies the results with the metrics PSNR, SSIM and Lpips. Figure~\ref{fig:corrections} depicts extracte examples off selected image crops before and after the correction steps. 
+\begin{center}
+\centering
+    \begin{tabular}{ | l | l | l |l | l | l | l |}
+    \hline
+    Method & Data & PSNR Mean & SSIM Mean & LPIPS Mean&  Submaps total & Crops total\\ \hline
+    Ours & Kitti 10 & 19.671 &  0.774 & 0.173&67&556\\ \hline
+
+    \end{tabular}
+\end{center}
+\begin{figure}[h]
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.2\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh_kf000131.plyc0.png}
+\includegraphics[width=0.2\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh_kf000131.plyc1.png}
+\includegraphics[width=0.2\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh_kf000131.plyc2.png}
+\includegraphics[width=0.2\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh_kf000131.plyc15.png}
+\end{subfigure}
+
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.2\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh_kf000131c0.png}
+\includegraphics[width=0.2\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh_kf000131c1.png}
+\includegraphics[width=0.2\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh_kf000131c2.png}
+\includegraphics[width=0.2\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh_kf000131c15.png}
+\end{subfigure}
+\caption{Caption for this figure with two images}
+\label{fig:corrections}
+\end{figure}
+\section{Ablation}
+The proposed method has parameters, which when adjusted, may impact its performance and reconstruction quality. The method was designed to either use a monocular or multiview setting, their respective performance will be evaluated in the following sub section. The next subsection is a evaluation on the choice of background for rendering. Both evaluations measure not just the average scene level performance, but will detail the parameters impact on performance over time and on a submap level performance.
+\subsection{Multicenter}
+The proposed method can be performed either in a single or multi-pass, performing a single pass results in a monocular reconstruction, where each center is is assigned one image crop for reconstruction. Performing a second pass, assigns a second view to each extracted center. Both settings were designed with different objectives. Performing just a single pass is intended as a light weight and fast reconstruction, while adding additional views is intended to improve reconstruction quality and density of gaussian primitives. The following experiments were performed to compare both settings and determine if they achieve their stated design objective. The experiments were performed on kitti sequence 10 and renderings of the mesh are taken as a baseline. The achieved results are summerized in Table~\ref{tab:abl_mv} and depicted per frame in Figure~\ref{fig:abl_mv}:
+\begin{center}
+\centering
+    \begin{tabular}{ | l | l | l |l | l | l | l |}
+    \hline
+    Method & Data & PSNR Mean & SSIM Mean & LPIPS Mean& Compute time & File size\\ \hline
+    Multi-view & Kitti 10 & 11.856 &  0.365 & 0.524&360 s& \\ \hline
+    Single-view & Kitti 10 & 11.558 &  0.325 & 0.552&840 s& \\ \hline
+    Mesh & Kitti 10 & 9.638 &  0.260 & 0.628&& \\ \hline
+    \label{tab:abl_mv}
+
+    \end{tabular}
+\end{center}
+\begin{figure}[h]
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/psnr_abl_mv.png}
+\end{subfigure}
+
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/SSIM_abl_mv.png}
+\end{subfigure}
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lpips_abl_mv.png}
+\end{subfigure}
+\caption{Caption for this figure with two images}
+\label{fig:abl_mv}
+\end{figure}
+\begin{figure}[h]
+
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mv/gsrender000256.png}
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/sv/gsrender000256.png}
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mv/gsrender000274.png}
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/sv/gsrender000274.png}
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mv/gsrender000300.png}
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/sv/gsrender000300.png}
+\end{subfigure}
+
+\caption{Caption for this figure with two images}
+\label{fig:ablmvpcs}
+\end{figure}
+\subsection{No background}
+The proposed method requires a colored mesh as input in order to accurately place gaussians primitives into the scene. Since the mesh is already a given input, it can be rendered and is taken as a baseline measure. Additionally this render can be utilized as a background during rendering of the gaussians. The following experiments were performed to determine, whether utilizing a mesh render as background improves the quality of the resulting render. The experiments were performed on kitti sequence 10 and rendering gaussians, as well as the mesh with a white background are taken as a baseline. The achieved results are summerized in Table~\ref{tab:abl_bg} and depicted per frame in Figure~\ref{fig:abl_bg}:
+\begin{center}
+\centering
+    \begin{tabular}{ | l | l | l |l | l | l | l |}
+    \hline
+    Method & Data & PSNR Mean & SSIM Mean & LPIPS Mean& Compute time & File size\\ \hline
+    White Background & Kitti 10 & 9.666 &  0.306 & 0.573&360 s& \\ \hline
+    Mesh Background & Kitti 10 & 11.558 &  0.325 & 0.552&360 s& \\ \hline
+    Mesh & Kitti 10 & 9.638 &  0.260 & 0.628&& \\ \hline
+    \label{tab:abl_bg}
+
+    \end{tabular}
+\end{center}
+\begin{figure}[h]
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/psnr_abl_bg.png}
+\end{subfigure}
+
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/SSIM_abl_bg.png}
+\end{subfigure}
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lpips_abl_bg.png}
+\end{subfigure}
+\caption{Caption for this figure with two images}
+\label{fig:abl_bg}
+\end{figure}
+\begin{figure}[h]
+
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/bg/gsrender000067.png}
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/nobg/gsrender000067.png}
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/bg/gsrender000082.png}
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/nobg/gsrender000082.png}
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/bg/gsrender000093.png}
+\includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/nobg/gsrender000093.png}
+\end{subfigure}
+
+\caption{Caption for this figure with two images}
+\label{fig:ablbgpcs}
+\end{figure}
+
+\section{Baseline}
+This section contains the quantitative evaluation of the proposed method, as well as baseline methodoligies. The evaluation follows the scheme detailed in the methodoligie section (ref needed). The proposed method was performed in the monocular setting and with mesh renders as background. The baseline methods are Anysplat, LGS and mesh renders. Their evaluation on the kitti odometry dataset is recorded in Figure~\ref{fig:eval}, a summery
+
+\begin{table}[htbp]
+    \centering
+    \caption{Quantitative evaluation on the KITTI 00 dataset.}
+    \label{tab:kitti00_results}
+    \footnotesize
+    % Alternatively: \footnotesize or \scriptsize
+
+    \renewcommand{\arraystretch}{1.0}
+    \setlength{\tabcolsep}{4pt}
+
+
+    \begin{tabular}{llcccccccc}
+        \toprule
+        & & \multicolumn{2}{c}{PSNR $\uparrow$}
+          & \multicolumn{2}{c}{SSIM $\uparrow$}
+          & \multicolumn{2}{c}{LPIPS $\downarrow$} \\
+        \cmidrule(lr){3-4}
+        \cmidrule(lr){5-6}
+        \cmidrule(lr){7-8}
+        Method & Dataset& Mean & Std& Mean & Std& Mean & Std & File size & fps\\
+        \midrule 
+        AnySplat & KITTI 00& 8.386 & 2.813& 0.471 & 0.077& 0.497 & 0.090&32.6GB&5.7 \\
+        AnySplat & KITTI 02&8.212&3.103&0.417&0.068&0.521&0.079&35.8GB&5.8 \\
+        AnySplat & KITTI 03& 6.605&2.163&0.400&0.067&0.563&0.080&5.2GB&5.8 \\
+        AnySplat & KITTI 04& 8.500&3.055&0.442&0.066&0.531&0.080&1.1GB&5.8 \\
+        AnySplat & KITTI 05& 7.882&2.671&0.454&0.065&0.512&0.090&15.6GB&5.9 \\
+        AnySplat & KITTI 06& 8.321&2.741&0.454&0.052&0.512&0.089&6.1GB&5.8 \\
+        AnySplat & KITTI 07& 7.928&2.882&0.459&0.067&0.518&0.114&6.0GB&5.7 \\
+        AnySplat & KITTI 08& 7.605&2.629&0.426&0.065&0.521&0.086&24.2GB&5.8 \\
+        AnySplat & KITTI 10& 7.167&2.763&0.414&0.073&0.545&0.080&7.1GB&5.8 \\
+                \midrule 
+        LSG & KITTI 00& 19.507&2.876&0.717&0.089&0.317&0.108&6.2GB&<0.1 \\
+        LSG & KITTI 02& 23.181&1.435&0.815&0.063&0.188&0.076&6.8GB&<0.1 \\
+        LSG & KITTI 03& 20.187&1.902&0.711&0.086&0.202&0.093&0.9GB&<0.1 \\
+        LSG & KITTI 04& 21.215&1.834&0.793&0.071&0.182&0.085&0.4GB&<0.1 \\
+        LSG & KITTI 05& 24.858&1.389&0.847&0.042&0.198&0.062&1.3GB&<0.1 \\
+        LSG & KITTI 06& 25.461&1.553&0.870&0.056&0.162&0.051&1.4GB&<0.1 \\
+        LSG & KITTI 07& 23.197&1.858&0.823&0.062&0.188&0.087&5.6GB&<0.1 \\
+        LSG & KITTI 08& 24.126&1.659&0.743&0.054&0.176&0.073&2.0GB&<0.1 \\
+        LSG & KITTI 10& 23.033&1.739&0.811&0.060&0.194&0.079&1.6GB&<0.1 \\
+                \midrule 
+        Our Method & KITTI 00& 11.603&1.769&0.354&0.132& 0.526&0.122&16.4GB&3.1 \\
+        Our Method & KITTI 02&11.517&1.391&0.249&0.072&0.616&0.072 &17.5GB&2.9\\
+        Our Method & KITTI 03& 10.938&2.363&0.370&0.087&0.588&0.074 &2.4GB&3.4\\
+        Our Method & KITTI 04& 10.847&2.171&0.284&0.092&0.619&0.085&0.9GB&3.2 \\
+        Our Method & KITTI 05& 11.239&1.182&0.271&0.063&0.601&0.063 &8.6GB&2.7\\
+        Our Method & KITTI 06& 10.337&1.174&0.270&0.062&0.635&0.065 &4.2GB&2.8\\
+        Our Method & KITTI 07& 10.751&1.353&0.271&0.070&0.612&0.058 &3.2GB&3.4\\
+        Our Method & KITTI 08& 10.492&1.223&0.281&0.055&0.598&0.095 &13.5GB&2.5\\
+        Our Method & KITTI 10& 11.559&1.888&0.325&0.116&0.552&0.109 &3.8GB&3.3\\
+                \midrule 
+
+        Mesh & KITTI 00& 8.988&1.094&0.306&0.072&0.603&0.065 & 2.6GB\\
+        Mesh & KITTI 02&9.497&0.931&0.284&0.054&0.634&0.033 &3.3GB \\
+        Mesh & KITTI 03& 7.824&1.381&0.240&0.084&0.660&0.053 &0.5GB\\
+        Mesh & KITTI 04& 8.506&0.717&0.277&0.054&0.637&0.031 &0.2GB\\
+        Mesh & KITTI 05& 9.204&0.755&0.288&0.048&0.622&0.029 &1.6GB\\
+        Mesh & KITTI 06& 9.416&1.393&0.264&0.060&0.627&0.041 &0.7GB\\
+        Mesh & KITTI 07& 10.007&0.951&0.351&0.058&0.585&0.031 &0.5GB\\
+        Mesh & KITTI 08& 7.605&2.629&0.426&0.065&0.521&0.086 &2.1GB\\
+        Mesh & KITTI 10& 9.638&1.378&0.260&0.076&0.628&0.059 &0.8GB\\
+
+        \bottomrule
+    \end{tabular}
+    \label{fig:eval}
+
+\end{table}
+\begin{figure}[h]
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/gt/000000.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/gt/000020.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/gt/000040.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/gt/000652.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/gt/000672.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/gt/000692.png}
+\subcaption{GT}
+
+\end{subfigure}
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/proposed/gsrender000000.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/proposed/gsrender000020.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/proposed/gsrender000040.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/proposed/gsrender000652.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/proposed/gsrender000672.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/proposed/gsrender000692.png}
+\subcaption{proposed}
+
+\end{subfigure}
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh/000000.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh/000020.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh/000040.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh/000652.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh/000672.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh/000692.png}
+\subcaption{Mesh}
+
+\end{subfigure}
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lsg/0000_0000_rgb.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lsg/0000_0020_rgb.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lsg/0000_0040_rgb.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lsg/0650_0002_rgb.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lsg/0650_0022_rgb.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lsg/0650_0042_rgb.png}
+\subcaption{LSG}
+
+\end{subfigure}
+\begin{subfigure}{0.9\textwidth}
+\centering
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/any/000000.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/any/000020.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/any/000040.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/any/000652.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/any/000672.png}
+\includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/any/000692.png}
+\subcaption{Anysplat}
+\end{subfigure}
+
+\caption{Caption for this figure with two images}
+\label{fig:evaltotal}
+\end{figure}

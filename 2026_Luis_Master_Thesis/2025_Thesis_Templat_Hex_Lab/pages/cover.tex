@@ -1,0 +1,49 @@
+\begin{titlepage}
+  % HACK for two-sided documents: ignore binding correction for cover page.
+  % Adapted from Markus Kohm's KOMA-Script titlepage=firstiscover handling.
+  % See http://mirrors.ctan.org/macros/latex/contrib/koma-script/scrkernel-title.dtx,
+  % \maketitle macro.
+  \oddsidemargin=\evensidemargin\relax
+  \textwidth=\dimexpr\paperwidth-2\evensidemargin-2in\relax
+  \hsize=\textwidth\relax
+
+  \centering
+
+  \IfFileExists{Logos/TUM_Web_Logo_blau.png}{%
+    \includegraphics[height=13mm]{Logos/TUM_Web_Logo_blau.png}
+  }{%
+    \vspace*{40mm}
+  }
+
+  \vspace{5mm}
+  {\huge\MakeUppercase{\getFaculty{}}}\\
+
+  \vspace{5mm}
+  {\large\MakeUppercase{\getUniversity{}}}\\
+
+  \vspace{20mm}
+  {\Large \getDoctype{}}
+
+  \vspace{15mm}
+  {\huge\bfseries \getTitle{}}
+
+  \vspace{15mm}
+  {\LARGE \getAuthor{}}
+
+  \IfFileExists{logos/faculty.pdf}{%
+    \vfill{}
+    \includegraphics[height=20mm]{logos/faculty.pdf}
+  }{}
+
+  % Delete this for final thesis
+  \vspace{30mm}
+{\color{red} \rule{\linewidth}{0.5mm}}
+\textcolor{red}{\textbf{IMPORTANT NOTES (to be removed before submission):} 
+\begin{itemize}
+    \item Check if your study program has specific formatting or submission requirements (e.g., declarations, signatures, or logo placement) and make sure you meet them.
+    \item Please fill in all personal information on both the cover sheet and title page.
+    \item Sign the Declaration of Authorship on the \textbf{printed version and the electronic submission} uploaded to CIT portal.
+\end{itemize}}
+
+
+\end{titlepage}

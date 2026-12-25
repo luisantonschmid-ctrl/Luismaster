@@ -1,0 +1,422 @@
+% !TeX root = ../main.tex
+% Add the above to each chapter to make compiling the PDF easier in some editors.
+
+\chapter{Method} \label{chap:method}
+In the methods chapter, you describe how experiments or studies were conducted, from data acquisition to evaluation. 
+
+\textbf{Recommended total length:}
+\begin{itemize}
+    \item Bachelor: 8-10 pages
+    \item Master: 10-11 pages
+\end{itemize}
+
+\noindent\fbox{%
+\parbox{\dimexpr%
+    \linewidth-2\fboxsep-2\fboxrule}%
+    {\textit{Note: Depending on your research focus, you may merge, rename, or add sections to best describe your methodology.}}}
+
+
+\section{Overview of Methodology}
+\begin{itemize}
+    \item Briefly describe the overall workflow: data → processing → experiments → evaluation
+    \item Use a diagram or figure if helpful (flowchart of pipeline or user study setup)
+\end{itemize}
+
+\section{Existing Methods / Baselines}
+\begin{itemize}
+    \item Summarize any standard models, frameworks, or approaches that your work builds on
+    \item Explain why these were chosen
+\end{itemize}
+
+
+\section{Materials / Data}
+\begin{itemize}
+    \item Describe the main resources used (datasets, software, hardware, participants, or other inputs)
+    \item Explain why these resources are appropriate for your study
+\end{itemize}
+
+ 
+\section{Proposed Methods / Implementation}
+\begin{itemize}
+    \item Describe your own developments, adaptations, or experiments
+    \item Include diagrams, screenshots, or high-level explanations if helpful
+\end{itemize}
+
+
+\section{Experimental Setup / Procedure}
+\begin{itemize}
+    \item Describe how your experiments or studies were conducted
+    \item Include details necessary to understand the approach, but avoid unnecessary low-level details
+\end{itemize}
+
+
+\section{Evaluation / Metrics}
+\begin{itemize}
+    \item Describe how you evaluate or validate your methods
+    \item Specify the type of measurements or outcomes you are tracking (technical, user study, or other)
+\end{itemize}
+
+\section{Overview of Methodology}
+\begin{itemize}
+    \item Describe pipeline with chart
+\end{itemize}
+
+\section{Existing Methods / Baselines}
+\begin{itemize}
+    \item Describe Gaussian parameters
+    \item Describe Anysplat
+\end{itemize}
+
+
+\section{Materials / Data}
+\begin{itemize}
+    \item Describe inputs
+    \item Describe Dataset
+\end{itemize}
+
+ 
+\section{Proposed Methods / Implementation}
+\begin{itemize}
+    \item Preprocessing
+    \item Gaussian initialization
+    \item Gaussian correction
+    \item Gaussian stitching and masking
+    \item Gaussian rendering with mesh render as background
+
+    
+\end{itemize}
+
+
+\section{Experimental Setup / Procedure}
+\begin{itemize}
+    \item Describe Evaluation pipeline
+\end{itemize}
+
+
+\section{Evaluation / Metrics}
+\begin{itemize}
+    \item PSNR, SSIM, LPIPS
+\end{itemize}
+
+
+% Methodology chapter -- first draft
+% Required packages: amsmath, amssymb, graphicx, booktabs, xcolor, algorithm, algpseudocode
+% Placeholders: \todo{...} marks facts that are not derivable from the code.
+\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\providecommand{\R}{\mathbb{R}}
+
+\section{Methodology}
+\label{sec:methodology}
+
+\section{Overview of Methodology}
+\label{sec:overview}
+
+This thesis addresses the problem of turning a coarse, mesh-based reconstruction of a street scene into a photorealistic novel-view renderer, without any per-scene optimisation. The input is a driving sequence consisting of RGB images, known camera poses, and a set of mesh submaps. The mesh provides a metrically scaled but visually coarse description of the scene geometry. A pretrained feed-forward network predicts 3D Gaussians directly from small image crops. These Gaussians are then aligned with the mesh geometry, merged into a global Gaussian scene, and rendered on top of a rendering of the mesh itself. \todo{one sentence on the research question / motivation, e.g.\ why a mesh is used as the geometric backbone and why no per-scene training is performed}
+
+The pipeline, shown in Figure~\ref{fig:pipeline}, consists of five stages that are executed independently for every mesh submap:
+
+\begin{enumerate}
+    \item \textbf{Preprocessing.} The faces of the submap mesh are reduced to their centroids, which are clustered into spherical volumes. Each volume is projected into the camera images of the submap, and fixed-size image crops are selected in which the volume is visible.
+    \item \textbf{Gaussian initialisation.} Pairs of crops are passed to the pretrained feed-forward model AnySplat~\cite{jiang2025anysplat}, which predicts one Gaussian per pixel of the (upsampled) reference crop together with an estimate of the camera geometry.
+    \item \textbf{Gaussian correction.} The predicted Gaussians, which are expressed in the network's own, arbitrarily scaled camera frame, are corrected with respect to ray direction, metric depth and global pose using the mesh and the known camera poses.
+    \item \textbf{Gaussian stitching and masking.} Corrected Gaussians of all crops of a submap are merged. Masks remove duplicated, oversized and out-of-submap Gaussians, and the result is stored as one Gaussian submap.
+    \item \textbf{Rendering.} Gaussian submaps are rasterised for each camera pose, and the result is alpha-composited over a rendering of the mesh, which serves as background.
+\end{enumerate}
+
+\begin{figure}[t]
+    \centering
+    % \includegraphics[width=\linewidth]{figures/pipeline.pdf}
+    \fbox{\parbox{0.9\linewidth}{\centering \todo{pipeline figure: mesh submap $\rightarrow$ centroids/volumes $\rightarrow$ crops $\rightarrow$ AnySplat $\rightarrow$ correction $\rightarrow$ stitching $\rightarrow$ rendering over mesh background}}}
+    \caption{Overview of the proposed pipeline.}
+    \label{fig:pipeline}
+\end{figure}
+
+The remainder of this chapter is structured as follows. Section~\ref{sec:baselines} introduces the Gaussian representation and AnySplat. Section~\ref{sec:data} describes the inputs and the dataset. Section~\ref{sec:proposed} details each stage of the pipeline, Section~\ref{sec:setup} describes the experimental setup, and Section~\ref{sec:metrics} defines the evaluation metrics.
+
+%------------------------------------------------------------------
+\section{Existing Methods and Baselines}
+\label{sec:baselines}
+
+\subsection{3D Gaussian Splatting and Gaussian Parameters}
+\label{sec:gaussians}
+
+3D Gaussian Splatting (3DGS)~\cite{kerbl20233d} represents a scene as an unordered set of $N$ anisotropic 3D Gaussians. Every Gaussian $i$ is described by the following parameters:
+
+\begin{itemize}
+    \item a mean (position) $\boldsymbol{\mu}_i \in \R^3$,
+    \item a scale vector $\mathbf{s}_i \in \R^3_{>0}$ and a unit quaternion $\mathbf{q}_i \in \R^4$ that together define the covariance matrix
+    \begin{equation}
+        \boldsymbol{\Sigma}_i = \mathbf{R}(\mathbf{q}_i)\, \operatorname{diag}(\mathbf{s}_i)^2\, \mathbf{R}(\mathbf{q}_i)^\top ,
+        \label{eq:covariance}
+    \end{equation}
+    \item an opacity $o_i \in [0,1]$, and
+    \item spherical harmonics (SH) coefficients $\mathbf{c}_i \in \R^{3 \times (L+1)^2}$ that encode view-dependent colour up to degree $L$.
+\end{itemize}
+
+To render an image, each Gaussian is transformed into camera coordinates with the world-to-camera transformation $(\mathbf{W}, \mathbf{t})$ and projected onto the image plane. With $\mathbf{J}$ denoting the Jacobian of the local affine approximation of the perspective projection, the 2D covariance is
+\begin{equation}
+    \boldsymbol{\Sigma}'_i = \mathbf{J}\mathbf{W}\boldsymbol{\Sigma}_i\mathbf{W}^\top\mathbf{J}^\top .
+    \label{eq:proj_cov}
+\end{equation}
+The contribution of Gaussian $i$ at pixel $\mathbf{x}$ is $\alpha_i(\mathbf{x}) = o_i \exp\!\big(-\tfrac12(\mathbf{x}-\boldsymbol{\mu}'_i)^\top \boldsymbol{\Sigma}'^{-1}_i (\mathbf{x}-\boldsymbol{\mu}'_i)\big)$, where $\boldsymbol{\mu}'_i$ is the projected mean. Gaussians are sorted by depth, and the pixel colour and accumulated opacity are obtained by front-to-back alpha compositing:
+\begin{equation}
+    \mathbf{C}(\mathbf{x}) = \sum_{i} \mathbf{c}_i(\mathbf{d})\,\alpha_i \prod_{j<i}(1-\alpha_j), \qquad
+    A(\mathbf{x}) = 1 - \prod_{i}(1-\alpha_i),
+    \label{eq:alpha_blend}
+\end{equation}
+where $\mathbf{c}_i(\mathbf{d})$ is the colour evaluated from the SH coefficients for the viewing direction $\mathbf{d}$. The accumulated opacity $A(\mathbf{x})$ is used in Section~\ref{sec:rendering} to composite the Gaussians over a background image. In this work, rasterisation is performed with the \texttt{gsplat} library~\cite{ye2025gsplat}.
+
+\subsection{AnySplat}
+\label{sec:anysplat}
+
+In the original formulation of 3DGS, the Gaussian parameters are optimised per scene from posed images. AnySplat~\cite{jiang2025anysplat} instead is a feed-forward model: given a small set of unposed images, a single forward pass predicts per-pixel Gaussian parameters for every input view, together with estimates of the camera extrinsics and intrinsics. \todo{verify and, if needed, extend the architectural description from the AnySplat paper: backbone, prediction heads, training data, voxelisation step} The model is trained on large collections of multi-view data and generalises to new scenes without scene-specific training.
+
+This thesis uses the publicly released pretrained weights (\texttt{lhjiang/anysplat}) without any fine-tuning; all network parameters are frozen and inference is performed in evaluation mode. AnySplat offers a voxelisation step that merges Gaussians of different views. This step is disabled here, so that the output contains exactly one Gaussian per pixel and view, in the order of the input views. This one-to-one correspondence between pixels and Gaussians is exploited by the correction step in Section~\ref{sec:correction}. The model is fed with $448\times448$ pixel images and therefore predicts $448 \cdot 448 = 200{,}704$ Gaussians per view.
+
+Two properties of AnySplat motivate the pipeline presented in this thesis. First, the predicted geometry lives in a frame defined by the network (relative to the first view, with arbitrary global scale), which is neither metric nor aligned with the world frame of the mesh. Second, the model operates at a fixed, small input resolution, whereas the images used here are much larger. Both properties make a direct application to long driving sequences impractical. The baseline against which the proposed method is compared is described in Section~\ref{sec:setup}.
+
+%------------------------------------------------------------------
+\section{Materials and Data}
+\label{sec:data}
+
+\subsection{Inputs}
+\label{sec:inputs}
+
+The pipeline requires the following inputs, all of which refer to one image sequence:
+
+\begin{enumerate}
+    \item \textbf{RGB images} $\{\mathbf{I}_t\}_{t=0}^{T-1}$ of size $W \times H$ from a single calibrated camera. \todo{state $W$, $H$ and number of frames $T$}
+    \item \textbf{Camera poses} $\{\mathbf{T}^{w}_{t}\}$ as $4\times4$ camera-to-world matrices $\mathbf{T}^w_t \in SE(3)$, read from a text file with one row-major $3\times4$ matrix per frame. The world-to-camera matrix is its inverse $\mathbf{T}^c_t = (\mathbf{T}^w_t)^{-1}$.
+    \item \textbf{Camera calibration.} The $3\times 4$ projection matrix of the used camera is decomposed into the intrinsic matrix
+    \begin{equation}
+        \mathbf{K} = \begin{pmatrix} f_x & 0 & c_x \\ 0 & f_y & c_y \\ 0 & 0 & 1 \end{pmatrix}
+        \label{eq:intrinsics}
+    \end{equation}
+    and an (unused) rotation and translation. A 3D point $\mathbf{p}$ in world coordinates is projected to the pixel
+    \begin{equation}
+        \mathbf{p}_c = \mathbf{R}^c_t \mathbf{p} + \mathbf{t}^c_t, \qquad
+        u = f_x \frac{p_{c,x}}{p_{c,z}} + c_x, \quad v = f_y \frac{p_{c,y}}{p_{c,z}} + c_y ,
+        \label{eq:projection}
+    \end{equation}
+    where $(\mathbf{R}^c_t, \mathbf{t}^c_t)$ are the rotation and translation of $\mathbf{T}^c_t$.
+    \item \textbf{Mesh submaps.} The scene geometry is given as a sequence of triangle meshes (PLY files), each covering a contiguous range of frames. The first frame of each submap is encoded in the file name. The frame range of submap $m$ is $[t_m, t_{m+1}]$, with the last submap extending to the final frame of the sequence. \todo{state how the meshes were obtained, e.g.\ which reconstruction method / sensor, and in which coordinate frame and scale they are given}
+    \item \textbf{Mesh renderings.} For every frame, a rendering of the mesh from the corresponding camera pose is available as an RGB image of size $W\times H$. These images are used as the background in the final composition (Section~\ref{sec:rendering}). \todo{state how the renderings were produced (software, shading/texturing)}
+\end{enumerate}
+
+\subsection{Dataset}
+\label{sec:dataset}
+
+Experiments are conducted on the KITTI odometry benchmark~\cite{geiger2012kitti}, using sequence~10 \todo{confirm that sequence 10 is the one used in the experiments, and whether further sequences are evaluated}. The sequence was recorded from a moving vehicle in a mixed urban and rural environment. The images of the left colour camera (\texttt{image\_2}) are used, together with the ground-truth poses and the calibration provided by the benchmark. \todo{number of frames, image resolution, approximate trajectory length, characteristics of the sequence (speed, scene type, lighting)} Camera poses are given in a world frame whose origin is the first camera position. Depth is measured in metres, which makes the world frame metric.
+
+%------------------------------------------------------------------
+\section{Proposed Methods and Implementation}
+\label{sec:proposed}
+
+\subsection{Preprocessing}
+\label{sec:preprocessing}
+
+\paragraph{Mesh reduction.}
+Each mesh submap is represented by the centroids of its triangles, $\mathcal{P} = \{\mathbf{p}_k\}$. For all submaps but the last, centroids that are visible in the last frame $t_{m+1}$ of the submap are removed. A centroid counts as visible if it lies in front of the camera within the clipping range described below, and its projection falls within the image horizontally and not below the bottom image border. This avoids duplicate coverage of regions that belong to the next submap.
+
+\paragraph{Spherical clustering.}
+The remaining centroids are partitioned into overlapping spherical volumes of radius $r$ (in metres) by a greedy procedure, shown in Algorithm~\ref{alg:cluster}. The first unassigned centroid becomes the centre of a new volume, all centroids within distance $r$ are assigned to it, and the procedure repeats until every centroid is assigned. The result is a set of centres $\{\mathbf{c}_j\}$ and associated point sets $\mathcal{V}_j$. Each volume is later handled by one network inference, and its points serve as geometric reference for the depth correction in Section~\ref{sec:correction}. The radius $r$ is therefore the central trade-off parameter of the method: a larger radius reduces the number of inferences but makes the mesh-based correction coarser. \todo{state the value of $r$ used in the experiments and refer to the ablation, if any}
+
+\begin{algorithm}[t]
+\caption{Greedy spherical clustering of mesh centroids}
+\label{alg:cluster}
+\begin{algorithmic}[1]
+\Require centroids $\mathcal{P}$, radius $r$
+\State $\mathcal{U} \gets \mathcal{P}$ \Comment{unassigned points}
+\While{$\mathcal{U} \neq \emptyset$}
+    \State $\mathbf{c} \gets$ first element of $\mathcal{U}$
+    \State $\mathcal{V} \gets \{\mathbf{p} \in \mathcal{P} : \|\mathbf{p}-\mathbf{c}\| \le r\}$
+    \State store $(\mathbf{c}, \mathcal{V})$
+    \State $\mathcal{U} \gets \mathcal{U} \setminus \mathcal{V}$
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Visibility.}
+Every centre $\mathbf{c}_j$ is projected into every frame of the submap with Equation~\eqref{eq:projection}. The centre is considered visible in frame $t$ if its depth satisfies $z_{\min} < p_{c,z} < z_{\max}$ with $z_{\min}=0.5\,\mathrm{m}$ and $z_{\max}=160\,\mathrm{m}$ and its projection $(u,v)$ lies inside the image. Centres that are visible in no frame are discarded.
+
+\paragraph{Crop selection.}
+AnySplat operates on small images, whereas KITTI frames are large. The input is therefore divided into crops of $S\times S$ pixels with $S=224$. For a centre $\mathbf{c}_j$ with projection $(u,v)$ in a frame, the crop is aligned to a regular grid of $S$-pixel tiles. The crop centre is
+\begin{equation}
+    \hat{u} = \lfloor u/S \rfloor\, S + S/2, \qquad \hat{v} = \lfloor v/S \rfloor\, S + S/2 ,
+    \label{eq:tile_center}
+\end{equation}
+shifted inwards if the crop would exceed the image border (\ie, $\hat{u} \leftarrow W - S/2$ if $\hat u + S/2 \ge W$, analogously for $\hat v$). The resulting crop starts at pixel $(x_0, y_0) = (\hat u - S/2,\, \hat v - S/2)$, and the offset of the centre's projection from the crop centre, $(\delta_u, \delta_v) = (\hat u - u, \hat v - v)$, is stored. Aligning crops to a fixed grid has two purposes. Neighbouring crops of the same frame do not overlap, except at the right and bottom border, which keeps the later stitching step simple. In addition, the geometric correction (Section~\ref{sec:correction}) only depends on the tile position, so that the required quantities can be precomputed.
+
+\paragraph{Grouping of centres.}
+To avoid redundant inferences, centres are grouped. Centres are processed in order. For the current centre, the crop of the first frame in which it is visible is extracted. Every remaining centre that projects into the same crop in the same frame is registered as a \emph{sub-centre} of the current centre and removed from the list of centres still to be processed. Each group thus corresponds to exactly one crop, one reference frame, and one network inference.
+
+\paragraph{View pairs and network input.}
+For every group, a second view of the same region is required, since AnySplat predicts the scene from multiple images. The first two frames in which the centre of the group is visible are selected, and a crop around the projected centre is extracted from each (Equation~\eqref{eq:tile_center}). If a centre is visible in only one frame, the same crop is used twice. The first frame is the \emph{reference view}; only its Gaussians are used later. Each crop is resized so that its shorter side equals $448$ pixels, centre-cropped to $448\times448$, and converted to a tensor in $[0,1]$. Hence, every crop is upsampled by a factor of two.
+
+\subsection{Gaussian Initialisation}
+\label{sec:initialisation}
+
+The pairs of crops are passed to AnySplat in batches of up to $B=15$ groups. For each group the network returns Gaussians for both views and predicted camera extrinsics $\hat{\mathbf{E}}_{0}, \hat{\mathbf{E}}_{1}$ and intrinsics $\hat{\mathbf{K}}_{0}, \hat{\mathbf{K}}_{1}$. As the voxelisation is disabled and the Gaussians are ordered view by view, the first $448^2$ Gaussians belong to the reference view, and only these are kept; the Gaussians of the second view and the second camera are discarded. The second view therefore only serves to resolve the scale and depth ambiguity of the single-view prediction. The focal length of the real camera, $f_x$, is passed to the encoder \todo{explain exactly what this modification of the AnySplat encoder does: where is \texttt{intrinsicsfxy} used?}.
+
+Each reference-view Gaussian corresponds to one pixel of the $448\times448$ input. The reference-view Gaussians are first transformed from the network's world frame into the camera frame of the reference view by applying $\hat{\mathbf{E}}_0^{-1}$ to their means and orientations. Subsequently, the $z$-coordinates of the means and the $z$-components of the scales are multiplied by a constant factor of two \todo{justify this factor, which is a heuristic in the code; is it related to the 2$\times$ upsampling?}. After this step, the Gaussians are expressed in a camera-centred frame with the optical axis along $z$, but with unknown scale and with the assumption of a principal point in the centre of the crop.
+
+\subsection{Gaussian Correction}
+\label{sec:correction}
+
+The Gaussians obtained so far are not usable in the world frame. Three discrepancies must be resolved: (i) the network assumes the crop to be a full image with a centred principal point, whereas it is in fact an off-centre part of a larger frame; (ii) the depth is only correct up to an unknown, spatially varying scale; (iii) the Gaussians are expressed in camera, not world, coordinates. They are handled by the following three corrections, in this order.
+
+\paragraph{Ray re-orientation.}
+A pixel $(j,i)$ of a crop at position $(x_0,y_0)$ in the full frame has the viewing ray
+\begin{equation}
+    \mathbf{b}_{ij} = \frac{\mathbf{K}^{-1}(x_0 + j,\; y_0 + i,\; 1)^\top}{\|\mathbf{K}^{-1}(x_0 + j,\; y_0 + i,\; 1)^\top\|}
+    \label{eq:ray_true}
+\end{equation}
+in the real camera, whereas the network implicitly assumes
+\begin{equation}
+    \mathbf{a}_{ij} = \frac{\mathbf{K}^{-1}(c_x - S/2 + j,\; c_y - S/2 + i,\; 1)^\top}{\|\mathbf{K}^{-1}(c_x - S/2 + j,\; c_y - S/2 + i,\; 1)^\top\|},
+    \label{eq:ray_assumed}
+\end{equation}
+which corresponds to a crop centred on the principal point. The minimal rotation $\mathbf{R}_{ij}$ that maps $\mathbf{a}_{ij}$ onto $\mathbf{b}_{ij}$ is obtained in closed form with Rodrigues' formula,
+\begin{equation}
+    \mathbf{R}_{ij} = \mathbf{I} + [\mathbf{v}]_\times + \frac{[\mathbf{v}]_\times^2}{1 + \mathbf{a}_{ij}^\top \mathbf{b}_{ij}}, \qquad \mathbf{v} = \mathbf{a}_{ij}\times\mathbf{b}_{ij},
+    \label{eq:rodrigues}
+\end{equation}
+where $[\mathbf{v}]_\times$ is the skew-symmetric cross-product matrix. Since $\mathbf{R}_{ij}$ only depends on the tile position and the pixel index, all rotations are computed once for all tiles of the image grid and cached on disk. Each rotation is applied to the mean and the orientation of the Gaussians belonging to pixel $(j,i)$: $\boldsymbol{\mu} \leftarrow \mathbf{R}_{ij}\boldsymbol{\mu}$ and $\mathbf{q} \leftarrow \mathbf{q}(\mathbf{R}_{ij}) \otimes \mathbf{q}$, where $\otimes$ is the quaternion (Hamilton) product. Because the network input was upsampled by a factor of two, each crop pixel corresponds to a $2\times2$ block of Gaussians, which share the same rotation.
+
+\paragraph{Metric depth correction.}
+The mesh points of the group (the centre and all points of its volume and of its sub-centres' volumes) are projected into the reference frame, and only those that fall inside the crop are retained. Where several points fall onto the same pixel, only the closest to the camera is retained, which approximates a visibility test. For each retained point $\mathbf{p}_k$ with crop pixel $\mathbf{u}_k$ (in $448\times448$ coordinates), the metric distance to the camera centre $\mathbf{o}$ and the distance predicted by the network are compared:
+\begin{equation}
+    d_k = \|\mathbf{p}_k - \mathbf{o}\|, \qquad \hat{d}_k = \|\boldsymbol{\mu}(\mathbf{u}_k)\|, \qquad \rho_k = \frac{d_k}{\hat{d}_k},
+    \label{eq:depth_ratio}
+\end{equation}
+where $\boldsymbol{\mu}(\mathbf{u}_k)$ is the mean of the Gaussian at pixel $\mathbf{u}_k$ in the camera frame after ray re-orientation. The sparse correction factors $\rho_k$ are turned into a dense correction map $\rho(\mathbf{u})$ over the $448\times448$ grid by linear (Delaunay-based) interpolation, nearest-neighbour extrapolation outside the convex hull of the samples, and a Gaussian smoothing filter with standard deviation $\sigma=2$ pixels. If fewer than four samples are available, a constant map is used. \todo{check against the code: the final map is clipped to $[\min_k d_k, \max_k d_k]$, which are metric distances rather than ratios; this looks unintended -- decide whether to keep it and how to describe it} Means and scales are scaled radially by the correction map,
+\begin{equation}
+    \boldsymbol{\mu}'(\mathbf{u}) = \rho(\mathbf{u})\,\boldsymbol{\mu}(\mathbf{u}), \qquad \mathbf{s}'(\mathbf{u}) = \rho(\mathbf{u})\,\mathbf{s}(\mathbf{u}).
+    \label{eq:depth_apply}
+\end{equation}
+Scaling the mean of a Gaussian along its viewing ray and its scale by the same factor preserves its projected appearance and corrects its metric position. In this way, the mesh anchors the Gaussians to metric scale while the network provides the fine, per-pixel geometry that the mesh lacks.
+
+\paragraph{Rigid transformation to the world frame.}
+Finally, the Gaussians are transformed from the camera frame to the world frame. The transformation is estimated from four point correspondences: the points at unit distance along the viewing rays of the four crop corners, expressed first in the camera frame (identity pose) and then in the world frame (pose of the reference frame). The rigid transformation $(\mathbf{R}, \mathbf{t})$ between these two point sets is estimated in the least-squares sense by the Kabsch algorithm~\cite{kabsch1976}. With the centroids $\bar{\mathbf{x}}, \bar{\mathbf{y}}$ of source and target points and the singular value decomposition $\mathbf{H} = \sum_k (\mathbf{x}_k - \bar{\mathbf{x}})(\mathbf{y}_k - \bar{\mathbf{y}})^\top = \mathbf{U}\boldsymbol{\Lambda}\mathbf{V}^\top$, the rotation and translation are
+\begin{equation}
+    \mathbf{R} = \mathbf{V}\operatorname{diag}\!\big(1, 1, \det(\mathbf{V}\mathbf{U}^\top)\big)\mathbf{U}^\top, \qquad
+    \mathbf{t} = \bar{\mathbf{y}} - \mathbf{R}\bar{\mathbf{x}} .
+    \label{eq:kabsch}
+\end{equation}
+Since the target points are generated by the known pose of the reference frame, this estimate coincides with that pose. Means are transformed as $\boldsymbol{\mu}' \leftarrow \mathbf{R}\boldsymbol{\mu}+\mathbf{t}$ and orientations are composed with $\mathbf{R}$. The SH coefficients are not rotated; in this work, only the view-independent (degree-0) colour is used in the final scene, see Section~\ref{sec:stitching}. \todo{verify that only the DC component of the SH is exported, and that the effect of not rotating higher-order SH coefficients is therefore negligible}
+
+\subsection{Gaussian Stitching and Masking}
+\label{sec:stitching}
+
+After correction, every group provides $448^2$ Gaussians in world coordinates. Since crops of the same frame and crops of different groups overlap, not all Gaussians can be kept. Three binary masks are applied before the Gaussians of all groups of a submap are concatenated.
+
+\paragraph{Overlap mask.}
+Crops are grid-aligned (Section~\ref{sec:preprocessing}), so crops of the same frame are disjoint apart from the tiles at the image border, whose position is shifted inwards and which therefore overlap with their neighbours. For these tiles, a mask removes the Gaussians whose pixels lie in the region already covered by the adjacent tile of the same frame. Gaussians of non-border tiles are kept entirely.
+
+\paragraph{Scale mask.}
+Gaussians with a large maximum scale, $\max(\mathbf{s}'_i) \ge 0.5\,\mathrm{m}$, are removed. Such Gaussians typically arise for pixels with poorly constrained geometry (e.g.\ sky or far-away regions) and appear in renderings as large, blurry blobs.
+
+\paragraph{Submap mask.}
+For all but the last submap, Gaussians whose means project into the last frame of the submap (with the same visibility criterion as in Section~\ref{sec:preprocessing}) are removed. They belong to the region covered by the next submap, which is handled by its own set of Gaussians.
+
+\medskip
+The remaining Gaussians are concatenated, and their covariances are recomputed from scales and orientations according to Equation~\eqref{eq:covariance}. The merged set is stored as a PLY file in the standard 3DGS format, in which log-scales, opacity logits and SH coefficients are saved. No explicit blending or fusion of Gaussians in overlapping regions is performed; duplicates are removed solely through the masks above. \todo{the code contains an optional seam-blending step (\texttt{postprocess}) that is disabled in the final pipeline; mention it here or in an ablation if it was evaluated}
+
+\subsection{Gaussian Rendering with Mesh Background}
+\label{sec:rendering}
+
+To render frame $t$, the Gaussians of the current submap and of the following four submaps are loaded and concatenated. Rendering from a sliding window of submaps ahead of the current one ensures that the geometry in front of the moving vehicle is covered, since the mesh submaps are cut in the driving direction. \todo{explain why exactly five submaps are used and how this depends on $r$ and the submap length}
+
+For each frame, the Gaussians are rasterised with \texttt{gsplat}~\cite{ye2025gsplat} using the ground-truth pose $\mathbf{T}^c_t$ and the intrinsics $\mathbf{K}$, at the full image resolution $W\times H$. The covariances computed from Equation~\eqref{eq:covariance} are passed to the rasteriser directly, and the classic (non-antialiased) rasterisation mode is used with a radius clip of 0.5 pixels. The rasteriser returns a colour image $\mathbf{C}_{\mathrm{GS}}$ rendered on a black background and the accumulated opacity $A$ of Equation~\eqref{eq:alpha_blend}. The final image is formed by alpha-compositing the Gaussian rendering over the mesh rendering $\mathbf{C}_{\mathrm{mesh}}$ of the same frame,
+\begin{equation}
+    \mathbf{C}_{\mathrm{out}}(\mathbf{x}) = A(\mathbf{x})\,\mathbf{C}_{\mathrm{GS}}(\mathbf{x}) + \big(1 - A(\mathbf{x})\big)\,\mathbf{C}_{\mathrm{mesh}}(\mathbf{x}).
+    \label{eq:composite}
+\end{equation}
+Regions that are not covered by any Gaussian (e.g.\ because they are hidden by the masks, outside all crops, or too far away) therefore fall back to the mesh rendering, and the image remains complete. Conversely, in regions with high Gaussian opacity, the photorealistic Gaussian appearance replaces the mesh appearance.
+
+%------------------------------------------------------------------
+\section{Experimental Setup and Procedure}
+\label{sec:setup}
+
+\subsection{Implementation Details}
+
+The pipeline is implemented in Python with PyTorch, using the official AnySplat code base, \texttt{gsplat} for rasterisation, \texttt{trimesh} for mesh handling, and \texttt{SciPy} for interpolation, filtering and rotation handling. All experiments were run on \todo{GPU, CPU, RAM}. Table~\ref{tab:params} summarises the parameters of the pipeline.
+
+\begin{table}[t]
+\centering
+\caption{Parameters of the proposed pipeline.}
+\label{tab:params}
+\begin{tabular}{llr}
+\toprule
+Parameter & Description & Value \\
+\midrule
+$r$ & radius of spherical volumes & \todo{value} m \\
+$z_{\min}, z_{\max}$ & visibility clipping range & 0.5 m, 160 m \\
+$S$ & crop size (before upsampling) & 224 px \\
+-- & network input resolution & $448\times448$ px \\
+$B$ & number of crop pairs per batch & 15 \\
+-- & views per inference & 2 \\
+$\sigma$ & smoothing of depth correction map & 2 px \\
+-- & maximum Gaussian scale & 0.5 m \\
+-- & number of submaps in rendering window & 5 \\
+-- & rasteriser radius clip & 0.5 px \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The total runtime of the Gaussian generation is measured per submap, from the loading of the mesh to the export of the merged Gaussians, and summed over all submaps of the sequence. \todo{report the runtime and compare with per-scene optimisation methods if relevant}
+
+\subsection{Evaluation Pipeline}
+
+\todo{The evaluation script was not part of the provided code. Describe the actual procedure here. The following is a suggested structure that must be adapted.}
+
+The evaluation compares rendered images with the real camera images. For every frame $t$ of the sequence, an image is rendered at the pose $\mathbf{T}^c_t$ as described in Section~\ref{sec:rendering}, and compared to the real image $\mathbf{I}_t$. Since each frame lies within the frame range of a submap whose Gaussians were generated from images that include this very frame, the evaluation measures how well the pipeline reconstructs the observed scene rather than its generalisation to unseen views. \todo{decide and state whether a held-out set of frames (e.g.\ every $n$-th frame excluded from the inputs) is used for a true novel-view evaluation. In the current code, the crops are taken from the first two frames in which a volume is visible, so most frames are not used as inputs to the network.}
+
+The following configurations are compared:
+\begin{itemize}
+    \item \textbf{Mesh only:} the mesh rendering $\mathbf{C}_{\mathrm{mesh}}$ without Gaussians.
+    \item \textbf{Proposed:} the full pipeline (Equation~\eqref{eq:composite}).
+    \item \textbf{Ablations:} \todo{e.g.\ without ray re-orientation, without depth correction, without scale mask, different values of $r$}
+    \item \textbf{Further baselines:} \todo{e.g.\ AnySplat applied directly to the full frames, per-scene optimised 3DGS, \ldots}
+\end{itemize}
+
+All images are evaluated at the original resolution $W\times H$. \todo{state whether sky regions or border pixels are excluded; the original code base contains a commented-out sky segmentation step}
+
+%------------------------------------------------------------------
+\section{Evaluation and Metrics}
+\label{sec:metrics}
+
+The quality of the rendered images $\hat{\mathbf{I}}$ is measured against the real images $\mathbf{I}$ with three standard metrics: PSNR, SSIM and LPIPS. The first two measure pixel-wise and structural fidelity, whereas the last measures perceptual similarity. Reporting all three is common in the evaluation of novel-view synthesis methods~\cite{kerbl20233d}.
+
+\paragraph{PSNR.}
+The peak signal-to-noise ratio is derived from the mean squared error (MSE) between the images. For images with pixel values in $[0,1]$,
+\begin{equation}
+    \mathrm{PSNR}(\hat{\mathbf{I}},\mathbf{I}) = 10 \log_{10}\!\frac{1}{\mathrm{MSE}(\hat{\mathbf{I}},\mathbf{I})}, \qquad
+    \mathrm{MSE} = \frac{1}{3WH}\sum_{\mathbf{x},c}\big(\hat{I}_c(\mathbf{x}) - I_c(\mathbf{x})\big)^2 .
+    \label{eq:psnr}
+\end{equation}
+Higher values are better. PSNR is sensitive to small misalignments and colour shifts, but does not account for perceptual quality.
+
+\paragraph{SSIM.}
+The structural similarity index~\cite{wang2004ssim} compares luminance, contrast and structure in local windows. For two windows $x$ and $y$,
+\begin{equation}
+    \mathrm{SSIM}(x,y) = \frac{(2\mu_x\mu_y + c_1)(2\sigma_{xy} + c_2)}{(\mu_x^2+\mu_y^2+c_1)(\sigma_x^2+\sigma_y^2+c_2)},
+    \label{eq:ssim}
+\end{equation}
+where $\mu$, $\sigma^2$ and $\sigma_{xy}$ are local means, variances and covariance, and $c_1, c_2$ are small constants for numerical stability. The image-level score is the mean over all windows. SSIM lies in $[-1,1]$, with higher values indicating higher similarity. \todo{window size, Gaussian weighting, implementation, e.g.\ \texttt{scikit-image} or \texttt{torchmetrics}}
+
+\paragraph{LPIPS.}
+The learned perceptual image patch similarity~\cite{zhang2018lpips} compares deep features of a pretrained network. Let $\hat{\mathbf{y}}^l, \mathbf{y}^l \in \R^{H_l \times W_l \times C_l}$ be the unit-normalised activations of layer $l$ for the two images and $\mathbf{w}_l$ learned channel weights. Then
+\begin{equation}
+    \mathrm{LPIPS}(\hat{\mathbf{I}},\mathbf{I}) = \sum_l \frac{1}{H_lW_l}\sum_{h,w}\big\|\mathbf{w}_l \odot (\hat{\mathbf{y}}^l_{hw} - \mathbf{y}^l_{hw})\big\|_2^2 .
+    \label{eq:lpips}
+\end{equation}
+Lower values are better. \todo{backbone (AlexNet, VGG), library and version}
+
+\medskip
+All metrics are computed per frame and averaged over the sequence. \todo{state whether averages are reported per submap, per sequence, or both, and whether standard deviations are given}
+
+\bibliographystyle{plain}
+% \bibliography{references}
+% Suggested BibTeX keys used above:
+% kerbl20233d, jiang2025anysplat, ye2025gsplat, geiger2012kitti, kabsch1976, wang2004ssim, zhang2018lpips

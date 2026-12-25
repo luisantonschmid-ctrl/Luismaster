@@ -1,0 +1,460 @@
+% Methodology chapter -- first draft
+% Required packages: amsmath, amssymb, graphicx, booktabs, xcolor, algorithm, algpseudocode
+% Placeholders: \todo{...} marks facts that are not derivable from the code.
+\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\providecommand{\R}{\mathbb{R}}
+\chapter{Method} \label{chap:method}
+\label{sec:methodology}
+
+\section{Overview of Method}
+\label{sec:overview}
+
+This thesis investigates how occupancy data can be utilized in gaussian splatting based scene reconstruction. It addresses the problem of large scale outdoor scene reconstruction, an area in which traditional gaussian splatting approaches can have difficulty with(cite needed). The input is outdoor sequences consisting of RGB images, known camera poses, camera calibration data, and a set of mesh submaps(cite needed). The mesh provides a metrically scaled but visually coarse description of the scene geometry. A pretrained feed-forward network predicts 3D Gaussians directly from small image crops. These Gaussians are then aligned with the mesh geometry, merged into a global Gaussian scene, and rendered on top of a rendering of the mesh itself.
+
+The pipeline, shown in Figure(figure needed), consists of five stages that are executed independently for every mesh submap:
+
+\begin{enumerate}
+    \item \textbf{Preprocessing.} The faces of the submap mesh are reduced to their centroids, which are clustered into spherical volumes. Each volume is projected into the camera images of the submap, and fixed-size image crops are selected in which the volume is visible.
+    \item \textbf{Gaussian initialisation.} Pairs of crops are passed to the pretrained feed-forward model AnySplat(cite needed), which predicts per pixel Gaussians for the reference crop together with an estimate of the camera geometry.
+    \item \textbf{Gaussian correction.} The predicted Gaussians, which are expressed in the network's own, arbitrarily scaled camera frame, are corrected with respect to ray direction, metric depth and global pose using the mesh and the known camera poses.
+    \item \textbf{Gaussian stitching and masking.} Corrected Gaussians of all crops of a submap are merged. Masks remove duplicated, oversized and out-of-submap Gaussians, and the result is stored as one Gaussian submap.
+    \item \textbf{Rendering.} Gaussian submaps are rendered for each camera pose, and the result is alpha-composited over a rendering of the mesh, which serves as background.
+\end{enumerate}
+
+
+The remainder of this chapter will first elaborate the theoretical background of the used methods and nomenclature in section(insert section). Section(insert section) will give an overview of the input data and datasets used for evaluation. The following sections (insert sections) then detail the individual steps of the proposed pipeline. And Section (insert section) describes the experimental setup and defines the evaluation metrics.
+
+%------------------------------------------------------------------
+\section{Existing Methods and Baselines}
+\label{sec:baselines}
+
+\subsection{3D Gaussian Splatting and Gaussian Parameters}
+\label{sec:gaussians}
+
+3D Gaussian Splatting (3DGS)(cite needed) represents a scene as an unordered set of $N$ anisotropic 3D Gaussians $\mathbf{G}$. Every Gaussian is described by the following parameters:
+\begin{equation}
+\mathcal{G} = \left\{
+G_i =
+\left(
+\boldsymbol{\mu}_i,
+\mathbf{s}_i,
+\mathbf{q}_i,
+\alpha_i,
+\mathbf{c}_i
+\right)
+\right\}_{i=1}^{N}
+\end{equation}
+\begin{itemize}
+
+        \item a mean (position) $\boldsymbol{\mu}_i \in \R^3$,
+    \item a scale vector $\mathbf{s}_i \in \R^3_{>0}$ and a unit quaternion $\mathbf{q}_i \in \R^4$ that together define the covariance matrix
+    \begin{equation}
+        \boldsymbol{\Sigma}_i = \mathbf{R}(\mathbf{q}_i)\, \operatorname{diag}(\mathbf{s}_i)^2\, \mathbf{R}(\mathbf{q}_i)^\top ,
+        \label{eq:covariance}
+    \end{equation}
+    \item an opacity $o_i \in [0,1]$, and
+    \item spherical harmonics (SH) coefficients $\mathbf{c}_i \in \R^{3 \times (L+1)^2}$ that encode view-dependent colour up to degree $L$.
+\end{itemize}
+
+To render an image, each Gaussian is transformed into camera coordinates with the world-to-camera transformation $(\mathbf{W}, \mathbf{t})$ and projected onto the image plane. With $\mathbf{J}$ being the Jacobian of the affine approximation of the perspective projection, the 2D covariance is
+\begin{equation}
+    \boldsymbol{\Sigma}' = \mathbf{J}\mathbf{W}\boldsymbol{\Sigma}\mathbf{W}^\top\mathbf{J}^\top .
+    \label{eq:proj_cov}
+\end{equation}
+The contribution of a Gaussian at pixel $\mathbf{x}$ is 
+
+\begin{equation}
+    \alpha(\mathbf{x}) = \mathbf{o} \exp\!\big(-\tfrac12(\mathbf{x}-\boldsymbol{\mu}')^\top \boldsymbol{\Sigma}'^{-1} (\mathbf{x}-\boldsymbol{\mu}')\big)
+    \label{eq:contrib}
+\end{equation}
+ where $\boldsymbol{\mu}'$ is the projected mean. The colour of pixel x is calculated by blending N ordered Gaussians overlapping on the pixel. are sorted by depth, and the pixel colour and accumulated opacity are obtained by front-to-back alpha compositing:
+\begin{equation}
+    \mathbf{C}(\mathbf{x}) = \sum_{i\in N} \mathbf{c}_i\,\alpha_i \prod_{j=1}^{i-1}(1-\alpha_j), 
+    \label{eq:alpha_blend}
+\end{equation}
+where $\mathbf{c}_i$ is the colour evaluated from the SH coefficients. In this work, rasterisation is performed with the \texttt{gsplat} library(cite needed), which returns both the rendered image, as well as the accumulated opacity $A(\mathbf{x})$, used in Section~\ref{sec:rendering} to composite the Gaussians over a background image. 
+
+\begin{equation}
+    A(\mathbf{x}) = 1 - \prod_{i}(1-\alpha_i),
+    \label{eq:alpha_blendcomposite}
+\end{equation}
+ 
+A function which applies a homogenous transformation
+\begin{equation}
+\mathbf{H} =
+\begin{bmatrix}
+\mathbf{R} & \mathbf{t} \\
+\mathbf{0}^{T} & 1
+\end{bmatrix}
+\in SE(3)
+\end{equation}
+to $\mathbf{N}$ of Gaussians $\mathbf{G}$, is denoted as:
+\begin{equation}
+\mathbf{h(G,H)} = \mathbf{G'} = \left\{
+G_i' =
+\left(
+\mathbf{R}\boldsymbol{\mu}_i + \mathbf{t},\mathbf{s}_i,\mathbf{q(R)}\times\mathbf{q}_i
+,
+\alpha_i,
+\mathbf{c}_i
+\right)
+\right\}_{i=1}^{N}
+\label{eq:homo_trans}
+\end{equation}
+
+\subsection{AnySplat}
+\label{sec:anysplat}
+The feed-forward model Anysplat(cite needed) was chosen for the implementation of this pipeline, due to its versatility and reconstruction quality. Given a small set of unposed images, a single forward pass predicts per-pixel Gaussian parameters for every input view, together with estimates of the camera extrinsics and intrinsics. 
+
+This thesis uses the publicly released pretrained weights without fine-tuning. All network parameters are frozen and inference is performed in evaluation mode. AnySplat offers a voxelisation step that merges Gaussians of different views. This step is disabled, so that the output contains Gaussians per pixel and view, in the order of the input views. This correspondence between pixels and Gaussians is exploited by the correction step in Section~\ref{sec:correction}. The model is fed with $448\times448$ pixel images and therefore predicts $448 \cdot 448 = 200{,}704$ Gaussians per view. The predicted geometry is defined by the network and has arbitrary global scale.
+
+%------------------------------------------------------------------
+\section{Materials and Data}
+\label{sec:data}
+
+\subsection{Input Data}
+\label{sec:inputs}
+
+The pipeline requires the following inputs, all of which refer to one image sequence:
+
+\begin{enumerate}
+    \item \textbf{RGB images} $\{\mathbf{I}_t\}_{t=0}^{T-1}$ of size $W \times H$ from a single calibrated camera.
+    \item \textbf{Camera poses} $\{\mathbf{E}_{t}\}$ as $4\times4$ camera-to-world matrices 
+    \item \textbf{Camera calibration.} The $3\times 4$ projection matrix of the used camera is decomposed into the intrinsic matrix
+    \begin{equation}
+        \mathbf{K} = \begin{pmatrix} f_x & 0 & c_x \\ 0 & f_y & c_y \\ 0 & 0 & 1 \end{pmatrix}
+        \label{eq:intrinsics}
+    \end{equation}
+    
+    \item \textbf{Mesh submaps.} The scene geometry is given as a sequence of triangle meshes (PLY files), each covering a contiguous range of frames. The first frame of each submap is encoded in the file name. The frame range of submap $m$ is $[t_m, t_{m+1}-1]$, with the last submap extending to the final frame of the sequence. \todo{state how the meshes were obtained, e.g.\ which reconstruction method / sensor, and in which coordinate frame and scale they are given}
+    \item \textbf{Mesh renderings.} For every frame, a rendering of the mesh from the corresponding camera pose is available as an RGB image of size $W\times H$. These images are used as the background in the final composition (Section~\ref{sec:rendering}).
+\end{enumerate}
+
+\subsection{Dataset}
+\label{sec:dataset}
+
+Experiments are conducted on the KITTI odometry benchmark~\cite{geiger2012kitti}, using sequence~10 \todo{confirm that sequence 10 is the one used in the experiments, and whether further sequences are evaluated}. The sequence was recorded from a moving vehicle in a mixed urban and rural environment. The images of the left colour camera (\texttt{image\_2}) are used, together with the ground-truth poses and the calibration provided by the benchmark. \todo{number of frames, image resolution, approximate trajectory length, characteristics of the sequence (speed, scene type, lighting)} Camera poses are given in a world frame whose origin is the first camera position. Depth is measured in meters, which makes the world frame metric.
+
+%------------------------------------------------------------------
+\section{Proposed Methods and Implementation}
+\label{sec:proposed}
+
+\subsection{Preprocessing}
+\label{sec:preprocessing}
+
+\paragraph{Mesh reduction}
+Each mesh submap $m$ is represented by the centroids of its triangles and their corresponding RGB value. For all submaps, centroids that are visible in the first frame of the next submap $t_{m+1}$ are removed. A centroid is visible if it lies in front of the camera and its projection falls within the image border. This avoids duplicate coverage of regions that belong to the next submap.
+
+\paragraph{Spherical clustering.}
+In order to accelerate the following calculations, the remaining centroids are partitioned into overlapping spherical volumes of radius $r$ (in meters). The first unassigned centroid becomes the center of a new volume, all centroids within distance $r$ are assigned to it, and the procedure repeats until every centroid is assigned. The result is a set of volumes, defined centers $\{\mathbf{c}_j\}$ and radius $r$. Each volume is later handled by one network inference, and its points serve as geometric reference for the depth correction in Section~\ref{sec:correction}. The radius $r$ is a trade-off parameter, a larger radius reduces the number of inferences, which results in a coarser, but faster reconstruction.
+
+\paragraph{Crop selection.}
+For a each center $\mathbf{c}_j$, images $\mathbf{I}_t$ are selected in which the projection calculated with their corresponding extrinsics $\mathbf{E}_t$ and intrinsics $\mathbf{K}_t$ of the center is inside the frame. Then image crops $\mathbf{IC(I_t,c_j)}$ depicting the projected center are selected as possible input for the gaussian initialization. In order to reduce redundancy, all remaining centers are projected into the image crop and those which are visible are removed from the list of centers. This implementation results in a monocular reconstruction, since for each center, only one image crop was selected. Multiple views can also be include, but will result in increased computation time.
+Since AnySplat requires frames of size $448\times448$ as input, any image of differing size is resized to fit this requirement. The approach selected for this thesis requires a known correspondence between pixels and gaussians, therefor a cropsize of $224\times224$ was selected, as it is a multiple of $448\times448$. The crop is aligned to a regular grid of $224$-pixel tiles. The crop center is shifted inwards if the crop exceeds the image border. The pixel coordinate of each crop's origin is stored as $(u_{j,k},v_{j,k})$. Aligning crops to a fixed grid has two purposes. Neighbouring crops of the same frame do not overlap, except at the right and bottom border, which can be compensated for in postprocessing. In addition, the geometric correction (Section~\ref{sec:correction}) only depends on the tile position, so that the required transformations can be precomputed. The images depicted in Figure~\ref{fig:inputcomparison} are an example of an original input image $\mathbf{I}_t$ and a selected crop $\mathbf{IC(I_t,c_j)}$.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \fbox{\includegraphics[width=0.8\textwidth]{2025_Thesis_Templat_Hex_Lab/Images/input.png}}
+        \caption{First image}
+        \label{fig:input}
+    \end{subfigure}
+
+    \vspace{0.2cm}
+
+    \begin{subfigure}{0.8\textwidth}
+        \centering
+        \includegraphics[width=0.25\textwidth]{2025_Thesis_Templat_Hex_Lab/Images/inputcrop.png}
+        \caption{Second image}
+        \label{fig:cropfigure}
+    \end{subfigure}
+
+    \caption{Input images and corresponding crop.}
+    \label{fig:inputcomparison}
+\end{figure}
+\subsection{Gaussian Initialization}
+
+For each crop $\mathbf{IC(I_t,c_j)}$ passed to the AnySplat pipeline, the network returns a set of $448 \cdot 448 = 200{,}704$ Gaussians $\mathbf{G_{t,j,pred}}$, predicted camera extrinsics $\hat{\mathbf{E}}_{pred}$ and intrinsics $\hat{\mathbf{K}}_{pred}$. As the voxelisation is disabled, each pixel $(u,v)$ of a crop corresponds to 4 gaussian primitives $\mathbf{G_{t,j,pred,u,v}}\in\mathbf{G_{t,j,pred}}$. 
+\subsection{Gaussian Correction}
+\label{sec:correction}
+Rendering (\ref{eq:alpha_blend}) the predicted Gaussians $\mathbf{G_{t,j,pred}}$ with the predicted extrinsics $\hat{\mathbf{E}}_{pred}$ and predicted intrinsics $\hat{\mathbf{K}}_{pred}$ yields $\hat{\mathbf{IC}}{\mathbf{(G_{t,j,pred},E_{pred},K_{pred}})}$,an image which represents $\mathbf{IC(I_t,c_j)}$, resized to $448 \cdot 448$ pixels, as seen in Figure~\ref{fig:predrender}. These predicted Gaussians are not yet usable in the world frame. In order to be added to the world frame, we require Gaussians which satisfy the following conditions: (a) when rendered with the given extrinsics $\mathbf{E}_{t}$ and intrinsics $\mathbf{K}_{t}$, the render $\hat{\mathbf{IC}}{\mathbf{(G_{t,j,corr},E_t,K_t})}$ should closely approximate the input $\mathbf{IC(I_t,c_j)}$. (b) the Gaussians should have a similar metric scale and position to the mesh submap. The corrected Gaussians, which satisfy these conditions, should also satisfy the following:
+\begin{equation}
+    \mathbf{IC(I_t,c_j)}\approx\hat{\mathbf{IC}}{\mathbf{(G_{t,j,corr},E_t,K_t})}
+    \label{eq:equiv}
+\end{equation}
+
+\begin{figure}[h]
+\begin{subfigure}{0.4\textwidth}
+\centering
+\includegraphics[width=0.4\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/inputcrop.png}
+\caption{Caption1}
+\label{fig:ogcrop2}
+\end{subfigure}
+\begin{subfigure}{0.4\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/oggscrop.png} 
+\caption{Caption 2}
+\label{fig:predgs}
+\end{subfigure}
+    \vspace{0.2cm}
+        \centering
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \fbox{\includegraphics[width=0.8\textwidth]{2025_Thesis_Templat_Hex_Lab/Images/oggs.png}}
+        \caption{Second image}
+        \label{fig:prefullrender}
+    \end{subfigure}
+\caption{Caption for this figure with two images}
+\label{fig:predrender}
+\end{figure}
+In order to approximate this equivilancy, the following discrepancies need to be resolved:
+
+\begin{enumerate}
+
+    \item \textbf{Render size correction} the networks assumes the image crops to be of size $448\times448$. Rendering the initialized Gaussians will therefor return an image of the same size and not of the size of the image crop extracted in the previous step.
+    \item \textbf{Projection center correction} the network assumes the crop to be a full image with a centered principal point, whereas it actually is an off-center part of a larger frame.
+    \item \textbf{Metric depth correction} the network will return gaussians with depth that is only correct up to an unknown, spatially varying scale
+    \item \textbf{World frame correction} the network is will predict gaussians in a coordinate frame, which does not necessarily match the desired frame set by the submap mesh.
+\end{enumerate}
+
+\paragraph{Normalize pose}
+Before subsequent functions can be applied to the predicted Gaussians $\mathbf{G_{t,j,pred}}$, they and the predicted extrinsics $\mathbf{E_{pred}}$ are first normalized to a uniform position. By transforming the Gaussians $\mathbf{G_{t,j,pred}}$ with $\mathbf{{E_{pred}}^{-1}}$, we get:
+\begin{equation}
+    \mathbf{G_{t,j,0}} = \mathbf{h(\mathbf{G_{t,j,pred}},\mathbf{E_{pred}})}
+    \label{eq:norm_pose}
+\end{equation}
+When rendered with
+    \begin{equation}
+        \mathbf{E_0} = \begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 0 \end{pmatrix}
+        \label{eq:zero_pose}
+    \end{equation}
+the resulting image $\hat{\mathbf{IC}}{\mathbf{(G_{t,j,0},E_0,K_{pred}})}$ is nearly identical to $\hat{\mathbf{IC}}{\mathbf{(G_{t,j,pred},E_{pred},K_{pred}})}$. 
+
+
+\paragraph{Render size correction}
+Due to prior upsampling, the render $\hat{\mathbf{IC}}{\mathbf{(G_{t,j,0},E_0,K_{pred}})}$ has double the size of the input $\mathbf{IC(I_t,c_j)}$. To compensate, the z-component of the gaussian mean $\boldsymbol{\mu_z}$ and scale ($\boldsymbol{s_z}$) parameters are scaled by a factor of two.
+\begin{equation}
+    \mathbf{G_{t,j,1}} =\left\{\mathbf{G_{t,j,1,i}} = \left(\boldsymbol{\mu}_i\cdot \begin{pmatrix} 1 \\ 1 \\ 2 \end{pmatrix},\mathbf{s}_i\cdot \begin{pmatrix} 1 \\ 1 \\ 2 \end{pmatrix},\mathbf{q}_i,\alpha_i,\mathbf{c}_i\right)\right\}_{i=1}^{N}
+    \label{eq:zscale}
+\end{equation}
+Applying this scalar, moves each gaussian primitives further away from the image plane and therefor reduces the relative size of the scene when rendered by halve, as seen in Figure~\ref{fig:predrender}. 
+\begin{figure}[h]
+\begin{subfigure}{0.4\textwidth}
+\centering
+\includegraphics[width=0.4\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/inputcrop.png}
+\caption{Caption1}
+\label{fig:ogcrop3}
+\end{subfigure}
+\begin{subfigure}{0.4\textwidth}
+\centering
+\includegraphics[width=0.4\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/normcrop.png} 
+\caption{Caption 2}
+\label{fig:normgs}
+\end{subfigure}
+    \vspace{0.2cm}
+        \centering
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \fbox{\includegraphics[width=0.8\textwidth]{2025_Thesis_Templat_Hex_Lab/Images/norm.png}}
+        \caption{Second image}
+        \label{fig:normfullrender}
+    \end{subfigure}
+\caption{Caption for this figure with two images}
+\label{fig:normrender}
+\end{figure}
+\paragraph{Ray re-orientation.}
+Although the render $\hat{\mathbf{IC}}{\mathbf{(G_{t,j,1},E_0,K_{pred}})}$ approximates the input $\mathbf{IC(I_t,c_j)}$ at the correct size, it does so with an incorrect center pixel $(c_{x,pred},c_{y,pred})$. Thus when rendering $G_{t,j,1}$ with intrinsics, modified by the given center pixel $(c_{x,t},c_{y,t})$
+    \begin{equation}
+        \mathbf{K'} = \begin{pmatrix} f_{x,pred} & 0 & c_{x,t} \\ 0 & f_{y,pred} & c_{y,t} \\ 0 & 0 & 1 \end{pmatrix}
+        \label{eq:intrinsics}
+    \end{equation}
+    the Gaussians are projected to pixel coordinates$(u_{t,j,i,pred},v_{t,j,i,pred})$, which do not match the pixel coordinates $(u_{t,j,i},v_{t,j,i})$, the postition at which the original input $\mathbf{IC(I_t,c_j)}$ was extracted. In order to correct this discrepancy, a transformation is needed, which satisfies the following conditions:
+\begin{enumerate}
+    \item When projected onto the image plane given by $K'$ and $E_0$, each transformed mean $\boldsymbol{\mu_i'}$ must match the pixel coordinate $(u_{t,j,i},v_{t,j,i})$, that its corresponding Gaussian primitive was originally assigned to represent. 
+    \item each transformed rotation $\boldsymbol{q_i'}$, relative to the projection direction of $\boldsymbol{\mu_i'}$, must be equivalent to rotation $\boldsymbol{q_i}$, relative to the projection direction of $\boldsymbol{\mu_i}$
+    \item the distance of the transformed mean $\boldsymbol{\mu_i'}$ to the projection center, must be equivalent to the distance of the $\boldsymbol{\mu_i}$ to the projection center
+\end{enumerate}
+A rotation relative to the projection center can achieve this. The Gaussians $G_{t,j,1}$, which reconstruct the scene, do not constitute a planar object, each Gaussian must therefor be individually rotated to their intended position. Since the aim is to correct the pixel, a gaussian is projected onto, the required rotation is the rotation between the projection direction (cite needed) of $(u_{t,j,i,pred},v_{t,j,i,pred})$ 
+\begin{equation}
+    \mathbf{a}_{u,v} = \frac{\mathbf{K'}^{-1}\begin{pmatrix} u_{t,j,i,pred} \\ v_{t,j,i,pred} \\ 1 \end{pmatrix}}{\|\mathbf{K'}^{-1}\begin{pmatrix} u_{t,j,i,pred} \\ v_{t,j,i,pred} \\ 1 \end{pmatrix}\|},
+    \label{eq:ray_assumed}
+\end{equation}
+and $(u_{t,j,i},v_{t,j,i})$
+\begin{equation}
+    \mathbf{b}_{u,v} = \frac{\mathbf{K'}^{-1}\begin{pmatrix} u_{t,j,i} \\ v_{t,j,i} \\ 1 \end{pmatrix}}{\|\mathbf{K'}^{-1}\begin{pmatrix} u_{t,j,i} \\ v_{t,j,i} \\ 1 \end{pmatrix}\|},
+    \label{eq:ray_true}
+\end{equation}
+
+The minimal rotation $\mathbf{R}_{u,v}$ that maps $\mathbf{a}_{u,v}$ onto $\mathbf{b}_{u,v}$ is obtained in closed form with Rodrigues' formula(cite needed),
+\begin{equation}
+    \mathbf{R}_{u,v} = \mathbf{I} + [\mathbf{v}]_\times + \frac{[\mathbf{v}]_\times^2}{1 + \mathbf{a}_{u,v}^\top \mathbf{b}_{u,v}}, \qquad \mathbf{v} = \mathbf{a}_{u,v}\times\mathbf{b}_{u,v},
+    \label{eq:rodrigues}
+\end{equation}
+where $[\mathbf{v}]_\times$ is the skew-symmetric cross-product matrix. Since $\mathbf{R}_{uv}$ only depends on the tile position and the pixel index, all rotations are computed once for all tiles of the image grid and cached on disk. Each rotation is applied to the mean and the orientation of the $2\times2$ block of Gaussians belonging to pixel $(u_{t,j,i},v_{t,j,i})$:
+
+\begin{equation}
+    \mathbf{G_{t,j,2,u,v}} = \mathbf{h(\mathbf{G_{t,j,1,u,v}},\mathbf{H}_{uv})}, \qquad \mathbf{H_{uv}} =
+\begin{bmatrix}
+\mathbf{R_{uv}} & \mathbf{0} \\
+\mathbf{0}^{T} & 1
+\end{bmatrix}
+\in SE(3)
+    \label{eq:corr_rot}
+\end{equation}
+The render $\hat{\mathbf{IC}}{\mathbf{(G_{t,j,2},E_0,K')}}$ then represents the input $\mathbf{IC(I_t,c_j)}$ both in terms of size and the correct location. 
+\begin{figure}[htbp]
+    \centering
+        \fbox{\includegraphics[width=0.8\textwidth]{2025_Thesis_Templat_Hex_Lab/Images/corr.png}}
+    \caption{Input images and corresponding crop.}
+    \label{fig:corrected}
+\end{figure}
+\paragraph{Metric depth correction.}
+In order to ensure that the Gaussians $\mathbf{G_{t,j,2}}$ are aligned to the given mesh data, depth information is extracted from the mesh and injected into the gaussian scene representation. Using all vertices $\mathbf{p}_k$ visible in $\mathbf{IC(I_t,c_j)}$, their depth ${d}_k$ is calculated with the origin $\mathbf{o}$ of the given pose $\mathbf{E_k}$. Where several points fall onto the same pixel, only the closest to the camera are considered visible. The predicted depth $\hat{d}_i$ of the Gaussians is calculated with their respective mean $\mathbf{\mu_i}$. For each retained point $\mathbf{p}_k$ with pixel coordinate $(u,v)_k$, the metric distance to the camera center $\mathbf{o}$ and the predicted distance $\hat{d}_k$ at pixel coordinate $(u,v)_k$ are compared:
+\begin{equation}
+    d_k = \|\mathbf{p}_k - \mathbf{o}\|, \qquad \hat{d}_i = \|\mathbf{\mu}_i\|, \qquad \rho_k = \frac{d_k}{\hat{d}_k},
+    \label{eq:depth_ratio}
+\end{equation}
+The sparse correction scalars $\rho_k$ are turned into a dense correction map over the $224\times224$ grid by linear interpolation, nearest-neighbour extrapolation outside the convex hull of the samples, and a Gaussian smoothing filter with standard deviation $\sigma=2$ pixels. The result is a depth correction map with $\rho_i$ values for each pixel. They are applied as a scalar to the means and scales of $\mathbf{G_{t,j,2}}$
+\begin{equation}
+    \mathbf{G_{t,j,3}} =\left\{\mathbf{G_{t,j,3,i}} = \left(\boldsymbol{\mu}_i\cdot \rho_i,\mathbf{s}_i\cdot \rho_i,\mathbf{q}_i,\alpha_i,\mathbf{c}_i\right)\right\}_{i=1}^{N}
+    \label{eq:dscale}
+\end{equation}
+
+Scaling the mean of a Gaussian along its viewing ray and its scale by the same factor preserves its projected appearance and corrects its metric position. In this way, the mesh anchors the Gaussians to metric scale while the network provides the fine, per-pixel geometry that the mesh lacks. The render $\hat{\mathbf{IC}}{\mathbf{(G_{t,j,3},E_0,K_t)}}$ approximates the input $\mathbf{IC(I_t,c_j)}$, while rendering with the given intrinsics $K_t$
+
+\paragraph{Rigid transformation to the world frame.}
+Finally, the Gaussians are transformed from normalized frame $E_0$ to the world frame $E_t$. The transformation is estimated from four point correspondences: the points at unit distance along the viewing rays of the four crop corners, expressed first in $E_0$ and then in $E_t$, as well as the center $c_j$ and its predicted corresponding point $\mathbf{\mu_i}$. The rigid transformation $(\mathbf{R}, \mathbf{t})$ between these two point sets is estimated in the least-squares sense by the Kabsch algorithm (cite needed). With the centroids $\bar{\mathbf{x}}, \bar{\mathbf{y}}$ of source and target points and the singular value decomposition $\mathbf{H} = \sum_k (\mathbf{x}_k - \bar{\mathbf{x}})(\mathbf{y}_k - \bar{\mathbf{y}})^\top = \mathbf{U}\boldsymbol{\Lambda}\mathbf{V}^\top$, the rotation and translation are
+\begin{equation}
+    \mathbf{R} = \mathbf{U}\operatorname{diag}\!\big(1, 1, \det(\mathbf{U}\mathbf{V}^\top)\big)\mathbf{V}^\top, \qquad
+    \mathbf{t} = \bar{\mathbf{y}} - \mathbf{R}\bar{\mathbf{x}} .
+    \label{eq:kabsch}
+\end{equation}
+The Gaussians are then transformed to their final location with
+\begin{equation}
+    \mathbf{G_{t,j,4}} = \mathbf{h(\mathbf{G_{t,j,3}},\mathbf{H})}, \qquad \mathbf{H =}
+\begin{bmatrix}
+\mathbf{R} & \mathbf{t} \\
+\mathbf{0}^{T} & 1
+\end{bmatrix}
+\in SE(3)
+    \label{eq:corr_rotfin}
+\end{equation}
+These Gaussians have a metrics scale and can be rendered with the original, camera parameters $E_t$, $K_t$. The resulting image then satisfies 
+\begin{equation}
+    \mathbf{IC(I_t,c_j)}\approx\hat{\mathbf{IC}}{\mathbf{(G_{t,j,4},E_t,K_t)}}
+    \label{eq:equiv}
+\end{equation}
+
+\begin{figure}[h]
+\begin{subfigure}{0.4\textwidth}
+\centering
+\includegraphics[width=0.4\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/inputcrop.png}
+\caption{Caption1}
+\label{fig:ogcrop4}
+\end{subfigure}
+\begin{subfigure}{0.4\textwidth}
+\centering
+\includegraphics[width=0.4\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/globcrop.png} 
+\caption{Caption 2}
+\label{fig:globalcrop}
+\end{subfigure}
+
+\caption{Caption for this figure with two images}
+\label{fig:global}
+\end{figure}
+
+\subsection{Gaussian Stitching and Masking}
+\label{sec:stitching}
+
+After correcting the Gaussians to world coordinates, they can be aggregated to reconstruct the scene of current submap. In order to reduce the number of Gaussian primitives and improve rendering quality, redundant gaussian primitives are removed in a postprocessing step.
+
+\paragraph{Overlap removal}
+The crops, with which Gaussians were initialized, are grid-aligned (Section~\ref{sec:preprocessing}). If their intended tile position reaches outside of the images border, the crop is shifted inwards and can overlap into other crops of the same frame $I_t$. If a shifted image crop has overlapping pixels to a neighboring crop of the same frame $I_t$, the Gaussians relating to those overlapping pixels are removed. Gaussians of non-border tiles are kept entirely.
+
+\paragraph{Scale postprocessing}
+Gaussians with a large maximum scale, $\max(\mathbf{s}'_i) \ge 0.5\,\mathrm{m}$, are removed. Such Gaussians typically arise for pixels with poorly reconstructed geometry and appear in renderings as large, blurry ellipsoids.
+
+\paragraph{Submap overlap removal}
+Neighboring submap meshes often have an area of overlapping vertices, which were removed in preprocessing\ref{sec:preprocessing}). In a similar manner Gaussians can also overlap into the occupancy region of the following submap. To avoid this overlap, for all but the last submap, Gaussians whose means project into the first frame of the next submap are removed.
+
+\subsection{Gaussian Rendering with Mesh Background}
+\label{sec:rendering}
+
+To render frame $t$, the Gaussians of the current submap and a sliding window of four submaps are loaded and concatenated. Rendering is done with a reduced number of gaussians, due to hardware limitations.
+
+For each frame, the Gaussians are rasterised with \texttt{gsplat}(cite needed) using the ground-truth pose $\mathbf{E}_t$ and the intrinsics $\mathbf{K}_t$, at the full image resolution $W\times H$. The covariances computed from Equation~\eqref{eq:covariance} are passed to the rasteriser, with a radius clip of 0.5 pixels. The rasteriser returns a colour image $\hat{\mathbf{I}}_t$ rendered on a black background and the accumulated opacity $A$ of Equation~\eqref{eq:alpha_blend}. The final image is formed by alpha-compositing the Gaussian rendering over the mesh rendering $\mathbf{C}_{\mathrm{mesh}}$ of the same frame,
+\begin{equation}
+    \mathbf{C}_{\mathrm{out}}(\mathbf{x}) = A(\mathbf{x})\,\mathbf{C}_{\mathrm{t}}(\mathbf{x}) + \big(1 - A(\mathbf{x})\big)\,\mathbf{C}_{\mathrm{mesh}}(\mathbf{x}).
+    \label{eq:composite}
+\end{equation}
+
+Regions that are not covered by any Gaussian therefore fall back to the mesh rendering, and the image remains complete. Conversely, in regions with high Gaussian opacity, the photorealistic Gaussian appearance replaces the mesh appearance. The resulting $\hat{\mathbf{I'}}_t$ is therefor a combination of the Gaussians predicted from the input images and the coloured mesh, both of which are given as input.
+
+%------------------------------------------------------------------
+\section{Experimental Setup and Procedure}
+\label{sec:setup}
+
+\subsection{Implementation Details}
+The pipeline is implemented in Python with PyTorch, using the official AnySplat code base, \texttt{gsplat} for rasterisation, \texttt{trimesh} for mesh handling, and \texttt{SciPy} for interpolation, filtering and rotation handling. All experiments were run on \todo{GPU, CPU, RAM}.
+
+The total runtime of the Gaussian generation and correction is measured as execution time of
+
+\subsection{Evaluation Pipeline}
+
+\todo{The evaluation script was not part of the provided code. Describe the actual procedure here. The following is a suggested structure that must be adapted.}
+
+The evaluation compares rendered images with the real camera images. For every frame $t$ of the sequence, an image is rendered at the pose $\mathbf{T}^c_t$ as described in Section~\ref{sec:rendering}, and compared to the real image $\mathbf{I}_t$. Since each frame lies within the frame range of a submap whose Gaussians were generated from images that include this very frame, the evaluation measures how well the pipeline reconstructs the observed scene rather than its generalisation to unseen views. Both the Mesh and Guassian subscenes share a similar structure and are rendered by combining the current subscene, as well as the next 4 subscenes. Utilizing a running window of 5 submaps ensures that distant information is included, while also keeping the computational load low. The chosen baseline methods are Anysplat(cite needed) and LSG (cite needed). Both methods were executed with their default settings and given the same images input. Their resulting renders were evaluated in the same manner as the mesh and proposed method.   
+
+The following configurations are compared:
+\begin{itemize}
+    \item \textbf{Mesh only:} the mesh rendering $\mathbf{C}_{\mathrm{mesh}}$ without Gaussians.
+    \item \textbf{Proposed:} the full pipeline (Equation~\eqref{eq:composite}).
+    \item \textbf{Ablations:} the full pipeline with either monoccular, or multiple views 
+    \item \textbf{Further baselines:} AnySplat, applied directly to the full frames, per-scene optimised 3DGS
+\end{itemize}
+
+All images are evaluated at the original resolution $W\times H$.
+
+%------------------------------------------------------------------
+\section{Evaluation and Metrics}
+\label{sec:metrics}
+
+The quality of the rendered images $\hat{\mathbf{I}}$ is measured against the real images $\mathbf{I}$ with three standard metrics: PSNR, SSIM and LPIPS. The first two measure pixel-wise and structural fidelity, whereas the last measures perceptual similarity. Reporting all three is common in the evaluation of novel-view synthesis methods(cite needed).
+
+\paragraph{PSNR}
+The peak signal-to-noise ratio (cite needed) is derived from the mean squared error (MSE) between the images. For images with pixel values in $[0,1]$,
+\begin{equation}
+    \mathrm{PSNR}(\hat{\mathbf{I}},\mathbf{I}) = 10 \log_{10}\!\frac{1}{\mathrm{MSE}(\hat{\mathbf{I}},\mathbf{I})}, \qquad
+    \mathrm{MSE} = \frac{1}{3WH}\sum_{\mathbf{x},c}\big(\hat{I}_c(\mathbf{x}) - I_c(\mathbf{x})\big)^2 .
+    \label{eq:psnr}
+\end{equation}
+Higher values are better. PSNR is sensitive to small misalignments and colour shifts, but does not account for perceptual quality.
+
+\paragraph{SSIM}
+The structural similarity index (cite needed) compares luminance, contrast and structure in local windows. For two windows $x$ and $y$,
+\begin{equation}
+    \mathrm{SSIM}(x,y) = \frac{(2\mu_x\mu_y + c_1)(2\sigma_{xy} + c_2)}{(\mu_x^2+\mu_y^2+c_1)(\sigma_x^2+\sigma_y^2+c_2)},
+    \label{eq:ssim}
+\end{equation}
+where $\mu$, $\sigma^2$ and $\sigma_{xy}$ are local means, variances and covariance, and $c_1, c_2$ are small constants for numerical stability. The image-level score is the mean over all windows. SSIM lies in $[-1,1]$, with higher values indicating higher similarity.
+
+\paragraph{LPIPS}
+The learned perceptual image patch similarity(cite needed) compares deep features of a pretrained network. Let $\hat{\mathbf{y}}^l, \mathbf{y}^l \in \R^{H_l \times W_l \times C_l}$ be the unit-normalised activations of layer $l$ for the two images and $\mathbf{w}_l$ learned channel weights. Then
+\begin{equation}
+    \mathrm{LPIPS}(\hat{\mathbf{I}},\mathbf{I}) = \sum_l \frac{1}{H_lW_l}\sum_{h,w}\big\|\mathbf{w}_l \odot (\hat{\mathbf{y}}^l_{hw} - \mathbf{y}^l_{hw})\big\|_2^2 .
+    \label{eq:lpips}
+\end{equation}
+Lower values are better.
+\paragraph{Other metrics}
+Other metrics include the total execution time a given framework needs for reconstructing a scene. This metric is most relevant, as it can be contrasted to the amount of time in which the scene was originally caputured, which can then give an indication of how well the method would perform in a real-time scenario. Additionally, the total amount of gaussian primitives needed to reconstruct a scene is another relevant metric. A high amount of primitives negatively affects the time needed for rendering, as well as occupying more disk and RAM space.
+
+
+
+\bibliographystyle{plain}
+% \bibliography{references}
+% Suggested BibTeX keys used above:
+% kerbl20233d, jiang2025anysplat, ye2025gsplat, geiger2012kitti, kabsch1976, wang2004ssim, zhang2018lpips
