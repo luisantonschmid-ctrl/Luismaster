@@ -1,3 +1,13 @@
+# Progress
+1. introduction  0/10   (copilot draft, needs rewrite)
+2. related work   8/10  (mostly finished, missing related work about SLAM, meshes and maybe some other rendering stuff pending rewrite and review) https://arxiv.org/abs/2510.04612
+3. methodology    9/10  (finished pending rewrite and review(still missing overall pipeline graph))
+4. results        9/10  (finished pending rewrite and review)
+5. discussion     1/10  (copilot draft, needs rewrite)
+6. conclusion     0/10  (copilot draft, needs rewrite)
+
+
+
 **This template is no longer maintained. Use [TUM-Dev/tum-thesis-latex](https://github.com/TUM-Dev/tum-thesis-latex) instead.**
 
 # LaTeX template for TUM theses
