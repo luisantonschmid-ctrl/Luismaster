@@ -11,8 +11,8 @@ Comments & contributions welcome!
 ## Quickstart
 
  * [Download][template-download] and extract the template, or upload it to an online editor such as [Overleaf][overleaf] or [ShareLaTeX][sharelatex]. If you prefer to use Git, just clone/fork the repository.
- * If your editor provides support for compiling LaTeX, set it up to use `pdflatex` and `biber`. Set the master document to `main.tex`. Alternatively, you can use the provided Makefile to generate a PDF in the `build` directory (requires `latexmk`).
- * Look for `TODO` comments in the provided files. Start at `main.tex`.
+ * If your editor provides support for compiling LaTeX, set it up to use `pdflatex` and `biber`. Set the master document to `src/main.tex`. Alternatively, you can use the provided Makefile to generate a PDF in the `build` directory (requires `latexmk`).
+ * Look for `TODO` comments in the provided files. Start at `src/main.tex`.
 
 If you are new to LaTeX, the [ShareLaTeX knowledge base][sharelatex-kb] or the [LaTeX Wikibook][latex-wikibook] might help.
 

@@ -1,0 +1,37 @@
+% !TeX root = ../main.tex
+\chapter{Introduction}\label{chapter:introduction}
+The ability to create and render digital 3D representations is central to applications such as autonomous driving, robotics, augmented reality, architecture, and environmental mapping. In many of these applications, the available input consists of images captured by a moving camera, while the desired output is a spatial representation that can support subsequent viewpoint synthesis and scene understanding. This task, known as novel-view synthesis, requires a model to reconstruct the geometry and appearance of a scene and render images from camera positions that may differ from the original observations.
+
+\section{Background and Context}
+Recent 3D reconstruction methods represent scenes with explicit, implicit, or hybrid structures. Explicit mesh representations provide a well-defined and metrically scaled geometry, but their limited visual detail can make rendered images appear coarse. Neural radiance fields improve visual fidelity by modelling view-dependent appearance in a continuous volume, while 3D Gaussian Splatting represents a scene as a set of anisotropic Gaussian primitives that can be rendered efficiently using rasterisation.
+
+Traditional 3D Gaussian Splatting is commonly trained separately for each scene. Structure-from-motion and sparse point clouds provide an initial scene representation, and iterative optimisation then adapts the position, scale, rotation, opacity, and colour of the Gaussian primitives to the training images. Although this procedure can produce visually detailed reconstructions and support real-time rendering, scene-specific optimisation limits the speed at which a new environment can be reconstructed. Feed-forward Gaussian Splatting methods address this limitation by predicting Gaussian parameters in a single network pass. Once trained, these models can reconstruct previously unseen scenes without per-scene optimisation. Existing approaches nevertheless differ in their assumptions about camera poses, calibration, input sparsity, and the scale of the predicted representation.
+
+\section{Motivation}
+For large outdoor sequences, such as those recorded by a vehicle, a reconstruction method must process changing views efficiently, place the reconstructed scene in a consistent metric coordinate frame, and remain usable over long trajectories. Pure feed-forward reconstruction is potentially fast, but the scale and camera frame predicted by a network are not necessarily aligned with real-world coordinates. Conversely, an available mesh can provide metric geometry and global poses, but may be visually too coarse to reproduce complex appearance.
+
+This thesis investigates whether a mesh reconstruction can serve as geometric and structural guidance for a pretrained feed-forward Gaussian model. The proposed approach uses the mesh to anchor the predicted Gaussian primitives to metric depth and to the global camera frame. It also uses the mesh rendering as a background where the Gaussian reconstruction is incomplete. This design combines the local appearance prediction of a feed-forward model with the metric structure of an occupancy-based mesh and avoids retraining or fine-tuning the neural network.
+
+\section{Problem Statement}
+The central problem addressed in this thesis is the reconstruction of large-scale outdoor scenes from a sequence of calibrated RGB images and existing mesh submaps. The available information is structured as a sequence of image frames, camera poses, camera intrinsics, and overlapping coloured mesh submaps. The reconstruction should preserve scene appearance while producing a spatially consistent representation in metric coordinates.
+
+The problem has three main parts. First, a pretrained feed-forward model generates Gaussian primitives and camera estimates from small image crops, but these predictions use the network's own scale and coordinate convention. Second, the Gaussian predictions must be aligned with the correct image position and the metric geometry of the corresponding mesh submap. Third, local Gaussian reconstructions must be combined and masked to avoid duplication, oversized primitives, and coverage of neighbouring submaps.
+
+The scope of this work is limited to static outdoor scenes with known camera poses and calibration. The main experimental environment is the KITTI odometry benchmark. The pipeline is evaluated on renderings of observed frames within the sequence, because the Gaussian reconstruction is conditioned on the corresponding submap images rather than explicitly trained for cross-sequence generalisation.
+
+\section{Objectives and Research Questions}
+The objective of this thesis is to develop and evaluate a hybrid reconstruction pipeline that uses pretrained feed-forward Gaussian prediction together with metric mesh geometry. The work aims to determine whether this combination can improve reconstruction quality over a mesh-only representation while preserving faster reconstruction than approaches requiring scene-specific optimisation.
+
+The research is guided by the following questions:
+\begin{itemize}
+    \item \textbf{RQ1:} Can a feed-forward Gaussian prediction be corrected to match the corresponding image crop in position and scale and be aligned with the metric coordinate frame of a mesh submap?
+    \item \textbf{RQ2:} How do monocular and multi-view Gaussian initialisation affect reconstruction quality, computation time, and representation size?
+    \item \textbf{RQ3:} How do a mesh background and Gaussian postprocessing affect the quality of the final reconstruction?
+    \item \textbf{RQ4:} How does the proposed pipeline compare with direct feed-forward reconstruction, per-scene optimised Gaussian Splatting, and mesh rendering on the KITTI odometry benchmark?
+\end{itemize}
+
+\section{Contributions}
+This thesis makes four main contributions. First, it presents a local-to-global reconstruction pipeline that uses a pretrained feed-forward model to generate Gaussian primitives from image crops and subsequently integrates them into mesh submaps. Second, it introduces a Gaussian correction procedure that accounts for render-size differences, projection-centre shifts, arbitrary predicted depth scale, and the difference between network and world coordinates. Third, it implements overlap removal and scale-based masking for combining local reconstructions into contiguous submaps. Fourth, it provides a quantitative and visual evaluation on KITTI odometry sequences, including comparisons with a mesh baseline, AnySplat, and a per-scene optimised Gaussian Splatting baseline.
+
+\section{Thesis Structure}
+Chapter~\ref{chap:rw} reviews scene representations and related work in optimisation-based and feed-forward Gaussian Splatting. Chapter~\ref{chap:method} describes the proposed pipeline, including crop selection, Gaussian initialisation and correction, stitching, masking, and rendering. Chapter~\ref{chap:results} reports the correction accuracy, ablation results, and baseline comparisons. Chapter~\ref{chap:discussion} interprets the findings and discusses limitations and future work, and Chapter~\ref{chap:conclusion} summarises the conclusions.

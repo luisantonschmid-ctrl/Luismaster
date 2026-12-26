@@ -2,25 +2,7 @@
 % Add the above to each chapter to make compiling the PDF easier in some editors.
 
 \chapter{Results}\label{chap:results}
-This chapter reports the results you achieved. It does not matter whether the results are positive or negative, all results are valuable if they contribute to understanding the research problem. The focus of this chapter is on clear and objective reporting, not interpretation or speculation. Interpretation and implications belong in the Discussion chapter. \\
-
-\textbf{General guidelines:}
-\begin{itemize}
-    \item Organize the results in a clear and logical way (e.g., following the structure of the Method chapter or the overall research objectives).
-    \item Report the relevant results of your approaches clearly and objectively.
-    \item Present your findings factually. Do not interpret or explain them here, simply describe what was observed.
-    \item Use figures, tables, and plots to summarize results where appropriate, and always reference them in the text.
-    \item Don't underestimate the time you need to create plots for your results.
-    \item If specific parameters, configurations, or conditions are shown, be able to justify why these were chosen and why others were omitted.
-    \item usual tense = present (e.g., Figure 4.1 illustrates…), talking about what you've done: tense = simple (e.g., We trained the model using…).
-\end{itemize}
-
-
-\textbf{Recommended length:}
-\begin{itemize}
-    \item Bachelor: 5-6 pages
-    \item Master: 5-7 pages
-\end{itemize}
+This chapter reports the quantitative and visual results of the proposed reconstruction pipeline. The presentation follows the experimental structure described in Chapter~\ref{chap:method}: Gaussian correction is evaluated first, followed by ablation studies and comparisons with baseline methods. Results are reported factually, while their interpretation is reserved for Chapter~\ref{chap:discussion}.
 \section{Summary}
 The results achieved for the method presented in this thesis were evaluated on the kitti odometry(cite needed ) dataset containing large scale outdoor scenes, as these environments match the intended use case for the methodoligy. The results section is comprised of several sections, which aim to evaluate different aspects of the methods performance. First the previously introduced gaussian correction step will be evaluated in its efficacy in approximating the desired image crop. Second, the parameters and options mentioned in the methodoligy section are evaluated as part of an ablation study. The experiments in both of these section were performed on a single scene, for the purpose of comparability, as well as computational constraints. The selected reference scene is kitti sequence 10, an urban driving sequence of 1201 images. Focusing on this sequence also allows for in depth analysis of the reconstructions efficacy over time. The final section details the methods performance compared against state of the art methods, performed on the entire kitti odometry dataset.
 \section{Evaluation of Gaussian correction}
@@ -34,6 +16,8 @@ The transformation and correction of the originally unposed initilized Gaussians
 
     \end{tabular}
 \end{center}
+The measured crop reconstructions achieved a mean PSNR of 19.671\,dB, an SSIM of 0.774, and an LPIPS of 0.173 across 556 crops from 67 submaps. These values aggregate the correction quality for the complete sequence rather than only for selected views. Representative corrected crops are shown in Figure~\ref{fig:corrections}.
+
 \begin{figure}[h]
 \begin{subfigure}{0.9\textwidth}
 \centering
@@ -50,7 +34,7 @@ The transformation and correction of the originally unposed initilized Gaussians
 \includegraphics[width=0.2\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh_kf000131c2.png}
 \includegraphics[width=0.2\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/mesh_kf000131c15.png}
 \end{subfigure}
-\caption{Caption for this figure with two images}
+\caption{Comparison of input crops and rendered corrected Gaussian crops for selected frames of KITTI sequence 10.}
 \label{fig:corrections}
 \end{figure}
 \section{Ablation}
@@ -62,13 +46,17 @@ The proposed method can be performed either in a single or multi-pass, performin
     \begin{tabular}{ | l | l | l |l | l | l | l |}
     \hline
     Method & Data & PSNR Mean & SSIM Mean & LPIPS Mean& Compute time & File size\\ \hline
-    Multi-view & Kitti 10 & 11.856 &  0.365 & 0.524&360 s& \\ \hline
-    Single-view & Kitti 10 & 11.558 &  0.325 & 0.552&840 s& \\ \hline
+    Multi-view & Kitti 10 & 11.856 &  0.365 & 0.524&840s& \\ \hline
+    Single-view & Kitti 10 & 11.558 &  0.325 & 0.552& 360s& \\ \hline
     Mesh & Kitti 10 & 9.638 &  0.260 & 0.628&& \\ \hline
     \label{tab:abl_mv}
 
     \end{tabular}
 \end{center}
+Table~\ref{tab:abl_mv} compares the multi-view and single-view configurations on KITTI 10. The multi-view setting produced the highest PSNR and SSIM and the lowest LPIPS. As a tradeof, it requires 840\,s for reconstruction, compared with 360\,s for the single-view setting. The mesh-only baseline reached lower values on all three image-quality metrics. Figure~\ref{fig:abl_mv} reports the corresponding frame-wise measurements. The multi-view curve remained above the single-view curve for PSNR and SSIM for most frames, while LPIPS remained lower for the multi-view reconstruction. These differences are not uniform across the sequence, and both Gaussian configurations have sections with substantial variation in metric values.
+
+Figure~\ref{fig:ablmvpcs} presents selected reconstructions from both settings. The displayed views contain similar overall scene layout, while the multi-view renderings contain denser and more consistent Gaussian coverage in the selected regions.
+
 \begin{figure}[h]
 \begin{subfigure}{0.9\textwidth}
 \centering
@@ -83,7 +71,7 @@ The proposed method can be performed either in a single or multi-pass, performin
 \centering
 \includegraphics[width=0.9\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lpips_abl_mv.png}
 \end{subfigure}
-\caption{Caption for this figure with two images}
+\caption{Frame-wise PSNR, SSIM, and LPIPS comparison of single-view and multi-view Gaussian reconstruction on KITTI sequence 10.}
 \label{fig:abl_mv}
 \end{figure}
 \begin{figure}[h]
@@ -98,7 +86,7 @@ The proposed method can be performed either in a single or multi-pass, performin
 \includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/sv/gsrender000300.png}
 \end{subfigure}
 
-\caption{Caption for this figure with two images}
+\caption{Visual comparison of selected multi-view and single-view Gaussian reconstructions on KITTI sequence 10.}
 \label{fig:ablmvpcs}
 \end{figure}
 \subsection{No background}
@@ -115,6 +103,8 @@ The proposed method requires a colored mesh as input in order to accurately plac
 
     \end{tabular}
 \end{center}
+Table~\ref{tab:abl_bg} reports the effect of using the mesh rendering as a background. The Gaussian reconstruction with a mesh background achieved 11.558\,dB PSNR, 0.325 SSIM, and 0.552 LPIPS. The white-background setting reached 9.666\,dB PSNR, 0.306 SSIM, and 0.573 LPIPS, while the mesh-only result reached 9.638\,dB PSNR, 0.260 SSIM, and 0.628 LPIPS. The mesh-background configuration therefore produced the best mean values for all three metrics. Figure~\ref{fig:abl_bg} shows the frame-wise PSNR, SSIM, and LPIPS values. The mesh background was associated with higher PSNR and SSIM and lower LPIPS over much of the sequence. Figure~\ref{fig:ablbgpcs} provides representative frame comparisons for the two background configurations.
+
 \begin{figure}[h]
 \begin{subfigure}{0.9\textwidth}
 \centering
@@ -129,7 +119,7 @@ The proposed method requires a colored mesh as input in order to accurately plac
 \centering
 \includegraphics[width=0.9\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lpips_abl_bg.png}
 \end{subfigure}
-\caption{Caption for this figure with two images}
+\caption{Frame-wise PSNR, SSIM, and LPIPS comparison of Gaussian reconstructions with mesh and white backgrounds on KITTI sequence 10.}
 \label{fig:abl_bg}
 \end{figure}
 \begin{figure}[h]
@@ -144,17 +134,17 @@ The proposed method requires a colored mesh as input in order to accurately plac
 \includegraphics[width=0.49\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/nobg/gsrender000093.png}
 \end{subfigure}
 
-\caption{Caption for this figure with two images}
+\caption{Visual comparison of selected Gaussian reconstructions with mesh and white backgrounds on KITTI sequence 10.}
 \label{fig:ablbgpcs}
 \end{figure}
 
 \section{Baseline}
-This section contains the quantitative evaluation of the proposed method, as well as baseline methodoligies. The evaluation follows the scheme detailed in the methodoligie section (ref needed). The proposed method was performed in the monocular setting and with mesh renders as background. The baseline methods are Anysplat, LGS and mesh renders. Their evaluation on the kitti odometry dataset is recorded in Figure~\ref{fig:eval}, a summery
-
+This section contains the quantitative evaluation of the proposed method, as well as baseline methodologies. The evaluation follows the scheme detailed in the methodology section (reference needed). The proposed method was performed in the monocular setting and with mesh renders as background. The baseline methods are AnySplat, LGS, and mesh renders. Their evaluation on the KITTI odometry dataset is recorded in the tables below. Representative visual results for all evaluated methods are shown together in Figure~\ref{fig:evaltotal}.
+\subsection{OGS}
 \begin{table}[htbp]
     \centering
-    \caption{Quantitative evaluation on the KITTI 00 dataset.}
-    \label{tab:kitti00_results}
+    \caption{Quantitative evaluation on the KITTI odometry dataset.}
+    \label{tab:ogs_results}
     \footnotesize
     % Alternatively: \footnotesize or \scriptsize
 
@@ -171,27 +161,7 @@ This section contains the quantitative evaluation of the proposed method, as wel
         \cmidrule(lr){5-6}
         \cmidrule(lr){7-8}
         Method & Dataset& Mean & Std& Mean & Std& Mean & Std & File size & fps\\
-        \midrule 
-        AnySplat & KITTI 00& 8.386 & 2.813& 0.471 & 0.077& 0.497 & 0.090&32.6GB&5.7 \\
-        AnySplat & KITTI 02&8.212&3.103&0.417&0.068&0.521&0.079&35.8GB&5.8 \\
-        AnySplat & KITTI 03& 6.605&2.163&0.400&0.067&0.563&0.080&5.2GB&5.8 \\
-        AnySplat & KITTI 04& 8.500&3.055&0.442&0.066&0.531&0.080&1.1GB&5.8 \\
-        AnySplat & KITTI 05& 7.882&2.671&0.454&0.065&0.512&0.090&15.6GB&5.9 \\
-        AnySplat & KITTI 06& 8.321&2.741&0.454&0.052&0.512&0.089&6.1GB&5.8 \\
-        AnySplat & KITTI 07& 7.928&2.882&0.459&0.067&0.518&0.114&6.0GB&5.7 \\
-        AnySplat & KITTI 08& 7.605&2.629&0.426&0.065&0.521&0.086&24.2GB&5.8 \\
-        AnySplat & KITTI 10& 7.167&2.763&0.414&0.073&0.545&0.080&7.1GB&5.8 \\
-                \midrule 
-        LSG & KITTI 00& 19.507&2.876&0.717&0.089&0.317&0.108&6.2GB&<0.1 \\
-        LSG & KITTI 02& 23.181&1.435&0.815&0.063&0.188&0.076&6.8GB&<0.1 \\
-        LSG & KITTI 03& 20.187&1.902&0.711&0.086&0.202&0.093&0.9GB&<0.1 \\
-        LSG & KITTI 04& 21.215&1.834&0.793&0.071&0.182&0.085&0.4GB&<0.1 \\
-        LSG & KITTI 05& 24.858&1.389&0.847&0.042&0.198&0.062&1.3GB&<0.1 \\
-        LSG & KITTI 06& 25.461&1.553&0.870&0.056&0.162&0.051&1.4GB&<0.1 \\
-        LSG & KITTI 07& 23.197&1.858&0.823&0.062&0.188&0.087&5.6GB&<0.1 \\
-        LSG & KITTI 08& 24.126&1.659&0.743&0.054&0.176&0.073&2.0GB&<0.1 \\
-        LSG & KITTI 10& 23.033&1.739&0.811&0.060&0.194&0.079&1.6GB&<0.1 \\
-                \midrule 
+        \midrule
         Our Method & KITTI 00& 11.603&1.769&0.354&0.132& 0.526&0.122&16.4GB&3.1 \\
         Our Method & KITTI 02&11.517&1.391&0.249&0.072&0.616&0.072 &17.5GB&2.9\\
         Our Method & KITTI 03& 10.938&2.363&0.370&0.087&0.588&0.074 &2.4GB&3.4\\
@@ -201,8 +171,102 @@ This section contains the quantitative evaluation of the proposed method, as wel
         Our Method & KITTI 07& 10.751&1.353&0.271&0.070&0.612&0.058 &3.2GB&3.4\\
         Our Method & KITTI 08& 10.492&1.223&0.281&0.055&0.598&0.095 &13.5GB&2.5\\
         Our Method & KITTI 10& 11.559&1.888&0.325&0.116&0.552&0.109 &3.8GB&3.3\\
-                \midrule 
+        \bottomrule
+    \end{tabular}
+\end{table}
+The proposed OGS method achieved a mean PSNR between 10.337 and 11.603\,dB across the evaluated KITTI sequences, with a mean SSIM between 0.249 and 0.370 and a mean LPIPS between 0.526 and 0.635. The complete sequence-wise measurements, including standard deviations, reconstruction file sizes, and frame rates, are reported in Table~\ref{tab:ogs_results}. The visual result in Figure~\ref{fig:evaltotal} shows the proposed reconstruction alongside the ground truth and the remaining baselines for selected KITTI frames.
+\subsection{Anysplat}
+\begin{table}[htbp]
+    \centering
+    \caption{Quantitative evaluation on the KITTI odometry dataset.}
+    \label{tab:anysplat_results}
+    \footnotesize
+    % Alternatively: \footnotesize or \scriptsize
 
+    \renewcommand{\arraystretch}{1.0}
+    \setlength{\tabcolsep}{4pt}
+
+
+    \begin{tabular}{llcccccccc}
+        \toprule
+        & & \multicolumn{2}{c}{PSNR $\uparrow$}
+          & \multicolumn{2}{c}{SSIM $\uparrow$}
+          & \multicolumn{2}{c}{LPIPS $\downarrow$} \\
+        \cmidrule(lr){3-4}
+        \cmidrule(lr){5-6}
+        \cmidrule(lr){7-8}
+        Method & Dataset& Mean & Std& Mean & Std& Mean & Std & File size & fps\\
+        \midrule
+        AnySplat & KITTI 00& 8.386 & 2.813& 0.471 & 0.077& 0.497 & 0.090&32.6GB&5.7 \\
+        AnySplat & KITTI 02&8.212&3.103&0.417&0.068&0.521&0.079&35.8GB&5.8 \\
+        AnySplat & KITTI 03& 6.605&2.163&0.400&0.067&0.563&0.080&5.2GB&5.8 \\
+        AnySplat & KITTI 04& 8.500&3.055&0.442&0.066&0.531&0.080&1.1GB&5.8 \\
+        AnySplat & KITTI 05& 7.882&2.671&0.454&0.065&0.512&0.090&15.6GB&5.9 \\
+        AnySplat & KITTI 06& 8.321&2.741&0.454&0.052&0.512&0.089&6.1GB&5.8 \\
+        AnySplat & KITTI 07& 7.928&2.882&0.459&0.067&0.518&0.114&6.0GB&5.7 \\
+        AnySplat & KITTI 08& 7.605&2.629&0.426&0.065&0.521&0.086&24.2GB&5.8 \\
+        AnySplat & KITTI 10& 7.167&2.763&0.414&0.073&0.545&0.080&7.1GB&5.8 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+AnySplat produced mean PSNR values between 6.605 and 8.500\,dB, mean SSIM values between 0.400 and 0.471, and mean LPIPS values between 0.497 and 0.563 across the evaluated sequences. The corresponding standard deviations, file sizes, and frame rates are listed in Table~\ref{tab:anysplat_results}. Compared with the proposed method, AnySplat generally obtained lower PSNR but higher SSIM on several sequences. The representative AnySplat renders can be compared visually with the ground truth and other methods in Figure~\ref{fig:evaltotal}.
+\subsection{LGS}
+\begin{table}[htbp]
+    \centering
+    \caption{Quantitative evaluation on the KITTI odometry dataset.}
+    \label{tab:lgs_results}
+    \footnotesize
+    % Alternatively: \footnotesize or \scriptsize
+
+    \renewcommand{\arraystretch}{1.0}
+    \setlength{\tabcolsep}{4pt}
+
+
+    \begin{tabular}{llcccccccc}
+        \toprule
+        & & \multicolumn{2}{c}{PSNR $\uparrow$}
+          & \multicolumn{2}{c}{SSIM $\uparrow$}
+          & \multicolumn{2}{c}{LPIPS $\downarrow$} \\
+        \cmidrule(lr){3-4}
+        \cmidrule(lr){5-6}
+        \cmidrule(lr){7-8}
+        Method & Dataset& Mean & Std& Mean & Std& Mean & Std & File size & fps\\
+        \midrule
+        LGS & KITTI 00& 19.507&2.876&0.717&0.089&0.317&0.108&6.2GB&<0.1 \\
+        LGS & KITTI 02& 23.181&1.435&0.815&0.063&0.188&0.076&6.8GB&<0.1 \\
+        LGS & KITTI 03& 20.187&1.902&0.711&0.086&0.202&0.093&0.9GB&<0.1 \\
+        LGS & KITTI 04& 21.215&1.834&0.793&0.071&0.182&0.085&0.4GB&<0.1 \\
+        LGS & KITTI 05& 24.858&1.389&0.847&0.042&0.198&0.062&1.3GB&<0.1 \\
+        LGS & KITTI 06& 25.461&1.553&0.870&0.056&0.162&0.051&1.4GB&<0.1 \\
+        LGS & KITTI 07& 23.197&1.858&0.823&0.062&0.188&0.087&5.6GB&<0.1 \\
+        LGS & KITTI 08& 24.126&1.659&0.743&0.054&0.176&0.073&2.0GB&<0.1 \\
+        LGS & KITTI 10& 23.033&1.739&0.811&0.060&0.194&0.079&1.6GB&<0.1 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+LGS achieved the strongest image-quality results among the evaluated baselines. Its mean PSNR ranged from 19.507 to 25.461\,dB, mean SSIM from 0.711 to 0.870, and mean LPIPS from 0.162 to 0.317. Table~\ref{tab:lgs_results} provides the sequence-wise means and standard deviations as well as file sizes and rendering rates. The visual examples in Figure~\ref{fig:evaltotal} illustrate the comparatively close appearance of the LGS reconstructions to the ground-truth views, despite the much lower reported frame rate.
+\subsection{Mesh Renders}
+\begin{table}[htbp]
+    \centering
+    \caption{Quantitative evaluation on the KITTI odometry dataset.}
+    \label{tab:mesh_renders_results}
+    \footnotesize
+    % Alternatively: \footnotesize or \scriptsize
+
+    \renewcommand{\arraystretch}{1.0}
+    \setlength{\tabcolsep}{4pt}
+
+
+    \begin{tabular}{llcccccccc}
+        \toprule
+        & & \multicolumn{2}{c}{PSNR $\uparrow$}
+          & \multicolumn{2}{c}{SSIM $\uparrow$}
+          & \multicolumn{2}{c}{LPIPS $\downarrow$} \\
+        \cmidrule(lr){3-4}
+        \cmidrule(lr){5-6}
+        \cmidrule(lr){7-8}
+        Method & Dataset& Mean & Std& Mean & Std& Mean & Std & File size & fps\\
+        \midrule
         Mesh & KITTI 00& 8.988&1.094&0.306&0.072&0.603&0.065 & 2.6GB\\
         Mesh & KITTI 02&9.497&0.931&0.284&0.054&0.634&0.033 &3.3GB \\
         Mesh & KITTI 03& 7.824&1.381&0.240&0.084&0.660&0.053 &0.5GB\\
@@ -212,12 +276,11 @@ This section contains the quantitative evaluation of the proposed method, as wel
         Mesh & KITTI 07& 10.007&0.951&0.351&0.058&0.585&0.031 &0.5GB\\
         Mesh & KITTI 08& 7.605&2.629&0.426&0.065&0.521&0.086 &2.1GB\\
         Mesh & KITTI 10& 9.638&1.378&0.260&0.076&0.628&0.059 &0.8GB\\
-
         \bottomrule
     \end{tabular}
-    \label{fig:eval}
-
 \end{table}
+Rendering the input mesh directly produced mean PSNR values between 7.605 and 10.007\,dB, mean SSIM values between 0.240 and 0.426, and mean LPIPS values between 0.521 and 0.660 across the KITTI sequences. The full quantitative results are given in Table~\ref{tab:mesh_renders_results}. The mesh serves as a coarse geometric baseline and generally retained scene layout while providing fewer appearance details. This behavior is visible in the selected frame comparisons in Figure~\ref{fig:evaltotal}.
+
 \begin{figure}[h]
 \begin{subfigure}{0.9\textwidth}
 \centering
@@ -238,7 +301,7 @@ This section contains the quantitative evaluation of the proposed method, as wel
 \includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/proposed/gsrender000652.png}
 \includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/proposed/gsrender000672.png}
 \includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/proposed/gsrender000692.png}
-\subcaption{proposed}
+\subcaption{OGS}
 
 \end{subfigure}
 \begin{subfigure}{0.9\textwidth}
@@ -260,7 +323,7 @@ This section contains the quantitative evaluation of the proposed method, as wel
 \includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lsg/0650_0002_rgb.png}
 \includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lsg/0650_0022_rgb.png}
 \includegraphics[width=0.32\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/lsg/0650_0042_rgb.png}
-\subcaption{LSG}
+\subcaption{LGS}
 
 \end{subfigure}
 \begin{subfigure}{0.9\textwidth}
@@ -274,6 +337,6 @@ This section contains the quantitative evaluation of the proposed method, as wel
 \subcaption{Anysplat}
 \end{subfigure}
 
-\caption{Caption for this figure with two images}
+\caption{Qualitative comparison of the ground truth and the evaluated reconstruction methods on selected KITTI frames.}
 \label{fig:evaltotal}
 \end{figure}
