@@ -157,7 +157,7 @@ Since AnySplat requires frames of size $448\times448$ as input, any image of dif
 
     \begin{subfigure}{\textwidth}
         \centering
-        \fbox{\includegraphics[width=0.8\textwidth]{2025_Thesis_Templat_Hex_Lab/Images/input.png}}
+        \fbox{\includegraphics[width=0.8\textwidth]{Images/gt/000000.png}}
         \caption{First image}
         \label{fig:input}
     \end{subfigure}
@@ -166,7 +166,7 @@ Since AnySplat requires frames of size $448\times448$ as input, any image of dif
 
     \begin{subfigure}{0.8\textwidth}
         \centering
-        \includegraphics[width=0.25\textwidth]{2025_Thesis_Templat_Hex_Lab/Images/inputcrop.png}
+        \includegraphics[width=0.25\textwidth]{Images/inputcrop.png}
         \caption{Second image}
         \label{fig:cropfigure}
     \end{subfigure}
@@ -188,13 +188,13 @@ Rendering (\ref{eq:alpha_blend}) the predicted Gaussians $\mathbf{G_{t,j,pred}}$
 \begin{figure}[h]
 \begin{subfigure}{0.4\textwidth}
 \centering
-\includegraphics[width=0.4\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/inputcrop.png}
+\includegraphics[width=0.4\linewidth]{Images/inputcrop.png}
 \caption{Caption1}
 \label{fig:ogcrop2}
 \end{subfigure}
 \begin{subfigure}{0.4\textwidth}
 \centering
-\includegraphics[width=0.9\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/oggscrop.png} 
+\includegraphics[width=0.9\linewidth]{Images/oggscrop.png}
 \caption{Caption 2}
 \label{fig:predgs}
 \end{subfigure}
@@ -203,7 +203,7 @@ Rendering (\ref{eq:alpha_blend}) the predicted Gaussians $\mathbf{G_{t,j,pred}}$
 
     \begin{subfigure}{\textwidth}
         \centering
-        \fbox{\includegraphics[width=0.8\textwidth]{2025_Thesis_Templat_Hex_Lab/Images/oggs.png}}
+        \fbox{\includegraphics[width=0.8\textwidth]{Images/oggs.png}}
         \caption{Second image}
         \label{fig:prefullrender}
     \end{subfigure}
@@ -244,13 +244,13 @@ Applying this scalar, moves each gaussian primitives further away from the image
 \begin{figure}[h]
 \begin{subfigure}{0.4\textwidth}
 \centering
-\includegraphics[width=0.4\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/inputcrop.png}
+\includegraphics[width=0.4\linewidth]{Images/inputcrop.png}
 \caption{Caption1}
 \label{fig:ogcrop3}
 \end{subfigure}
 \begin{subfigure}{0.4\textwidth}
 \centering
-\includegraphics[width=0.4\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/normcrop.png} 
+\includegraphics[width=0.4\linewidth]{Images/normcrop.png}
 \caption{Caption 2}
 \label{fig:normgs}
 \end{subfigure}
@@ -259,7 +259,7 @@ Applying this scalar, moves each gaussian primitives further away from the image
 
     \begin{subfigure}{\textwidth}
         \centering
-        \fbox{\includegraphics[width=0.8\textwidth]{2025_Thesis_Templat_Hex_Lab/Images/norm.png}}
+        \fbox{\includegraphics[width=0.8\textwidth]{Images/norm.png}}
         \caption{Second image}
         \label{fig:normfullrender}
     \end{subfigure}
@@ -308,7 +308,7 @@ where $[\mathbf{v}]_\times$ is the skew-symmetric cross-product matrix. Since $\
 The render $\hat{\mathbf{IC}}{\mathbf{(G_{t,j,2},E_0,K')}}$ then represents the input $\mathbf{IC(I_t,c_j)}$ both in terms of size and the correct location. 
 \begin{figure}[htbp]
     \centering
-        \fbox{\includegraphics[width=0.8\textwidth]{2025_Thesis_Templat_Hex_Lab/Images/corr.png}}
+        \fbox{\includegraphics[width=0.8\textwidth]{Images/corr.png}}
     \caption{Input images and corresponding crop.}
     \label{fig:corrected}
 \end{figure}
@@ -352,13 +352,13 @@ These Gaussians have a metrics scale and can be rendered with the original, came
 \begin{figure}[h]
 \begin{subfigure}{0.4\textwidth}
 \centering
-\includegraphics[width=0.4\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/inputcrop.png}
+\includegraphics[width=0.4\linewidth]{Images/inputcrop.png}
 \caption{Caption1}
 \label{fig:ogcrop4}
 \end{subfigure}
 \begin{subfigure}{0.4\textwidth}
 \centering
-\includegraphics[width=0.4\linewidth]{2025_Thesis_Templat_Hex_Lab/Images/globcrop.png} 
+\includegraphics[width=0.4\linewidth]{Images/globcrop.png}
 \caption{Caption 2}
 \label{fig:globalcrop}
 \end{subfigure}
@@ -399,9 +399,9 @@ Regions that are not covered by any Gaussian therefore fall back to the mesh ren
 \label{sec:setup}
 
 \subsection{Implementation Details}
-The pipeline is implemented in Python with PyTorch, using the official AnySplat code base, \texttt{gsplat} for rasterisation, \texttt{trimesh} for mesh handling, and \texttt{SciPy} for interpolation, filtering and rotation handling. All experiments were run on \todo{GPU, CPU, RAM}.
+The pipeline is implemented in Python with PyTorch, using the official AnySplat code base, \texttt{gsplat} for rasterisation, \texttt{trimesh} for mesh handling, and \texttt{SciPy} for interpolation, filtering and rotation handling. All experiments were run on a Nvidia RTX 3090 as GPU, a AMD Ryzen 7 5800X CPU and 32GB of DDR4 RAM.
 
-The total runtime of the Gaussian generation and correction is measured as execution time of
+The total runtime of the Gaussian generation and correction is measured as total runtime, excluding the time for loading and saving data. The total runtime is reported in seconds per frame (fps). The same applies for the baseline methods.
 
 \subsection{Evaluation Pipeline}
 

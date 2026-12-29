@@ -24,10 +24,11 @@ The objective of this thesis is to develop and evaluate a hybrid reconstruction 
 
 The research is guided by the following questions:
 \begin{itemize}
-    \item \textbf{RQ1:} Can a feed-forward Gaussian prediction be corrected to match the corresponding image crop in position and scale and be aligned with the metric coordinate frame of a mesh submap?
-    \item \textbf{RQ2:} How do monocular and multi-view Gaussian initialisation affect reconstruction quality, computation time, and representation size?
-    \item \textbf{RQ3:} How do a mesh background and Gaussian postprocessing affect the quality of the final reconstruction?
-    \item \textbf{RQ4:} How does the proposed pipeline compare with direct feed-forward reconstruction, per-scene optimised Gaussian Splatting, and mesh rendering on the KITTI odometry benchmark?
+    \item  How can the extra modality given by mesh occupancy data be leveraged to improve feed-forward Gaussian reconstruction pipelines?
+    \subitem How can predicted Gaussian primitives be injected with occupancy and depth information from a mesh?
+    \subitem Can the arbitrary scale and position of predicted Gaussians be corrected, in order to allign with a given mesh?
+    \subitem Can a mesh be used to provide a background for Gaussian rendering, in order to improve visual quality?
+    \item  How does the result compare with direct feed-forward reconstruction, per-scene optimised Gaussian Splatting, and mesh rendering on large outdoor scenes?
 \end{itemize}
 
 \section{Contributions}
