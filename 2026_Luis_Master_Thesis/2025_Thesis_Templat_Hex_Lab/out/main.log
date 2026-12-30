@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.12.25)  27 DEC 2026 18:04
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.12.25)  30 DEC 2026 03:33
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1658,12 +1658,7 @@ chapter 1.
 [3
 
 
-] [4]
-
-LaTeX Warning: Reference `chap:discussion' on page 5 undefined on input line 38
-.
-
-) (./chapters/02_related_works.tex [5] [6]
+] [4]) (./chapters/02_related_works.tex [5] [6]
 chapter 2.
 [7
 
@@ -1689,12 +1684,12 @@ LaTeX Warning: Citation 'geiger2012kitti' on page 18 undefined on input line 13
 6.
 
 [18]
-<Images/gt/000000.png, id=280, 1230.5975pt x 371.3875pt>
+<Images/gt/000000.png, id=281, 1230.5975pt x 371.3875pt>
 File: Images/gt/000000.png Graphic file (type png)
 <use Images/gt/000000.png>
 Package pdftex.def Info: Images/gt/000000.png  used on input line 160.
 (pdftex.def)             Requested size: 334.60571pt x 100.97865pt.
-<Images/inputcrop.png, id=281, 224.84pt x 224.84pt>
+<Images/inputcrop.png, id=282, 224.84pt x 224.84pt>
 File: Images/inputcrop.png Graphic file (type png)
 <use Images/inputcrop.png>
 Package pdftex.def Info: Images/inputcrop.png  used on input line 169.
@@ -1704,12 +1699,12 @@ File: Images/inputcrop.png Graphic file (type png)
 <use Images/inputcrop.png>
 Package pdftex.def Info: Images/inputcrop.png  used on input line 191.
 (pdftex.def)             Requested size: 66.91884pt x 66.91731pt.
-<Images/oggscrop.png, id=292, 449.68pt x 449.68pt>
+<Images/oggscrop.png, id=293, 449.68pt x 449.68pt>
 File: Images/oggscrop.png Graphic file (type png)
 <use Images/oggscrop.png>
 Package pdftex.def Info: Images/oggscrop.png  used on input line 197.
 (pdftex.def)             Requested size: 150.56866pt x 150.56996pt.
-<Images/oggs.png, id=293, 1230.5975pt x 371.3875pt>
+<Images/oggs.png, id=294, 1230.5975pt x 371.3875pt>
 File: Images/oggs.png Graphic file (type png)
 <use Images/oggs.png>
 Package pdftex.def Info: Images/oggs.png  used on input line 206.
@@ -1724,18 +1719,18 @@ File: Images/inputcrop.png Graphic file (type png)
 <use Images/inputcrop.png>
 Package pdftex.def Info: Images/inputcrop.png  used on input line 247.
 (pdftex.def)             Requested size: 66.91884pt x 66.91731pt.
-<Images/normcrop.png, id=311, 224.84pt x 224.84pt>
+<Images/normcrop.png, id=312, 224.84pt x 224.84pt>
 File: Images/normcrop.png Graphic file (type png)
 <use Images/normcrop.png>
 Package pdftex.def Info: Images/normcrop.png  used on input line 253.
 (pdftex.def)             Requested size: 66.91884pt x 66.91731pt.
-<Images/norm.png, id=312, 1230.5975pt x 371.3875pt>
+<Images/norm.png, id=313, 1230.5975pt x 371.3875pt>
 File: Images/norm.png Graphic file (type png)
 <use Images/norm.png>
 Package pdftex.def Info: Images/norm.png  used on input line 262.
 (pdftex.def)             Requested size: 334.60571pt x 100.97865pt.
  [22 <./Images/normcrop.png (PNG copy)> <./Images/norm.png (PNG copy)>] [23]
-<Images/corr.png, id=334, 1230.5975pt x 371.3875pt>
+<Images/corr.png, id=335, 1230.5975pt x 371.3875pt>
 File: Images/corr.png Graphic file (type png)
 <use Images/corr.png>
 Package pdftex.def Info: Images/corr.png  used on input line 311.
@@ -1745,7 +1740,7 @@ File: Images/inputcrop.png Graphic file (type png)
 <use Images/inputcrop.png>
 Package pdftex.def Info: Images/inputcrop.png  used on input line 355.
 (pdftex.def)             Requested size: 66.91884pt x 66.91731pt.
-<Images/globcrop.png, id=345, 224.84pt x 224.84pt>
+<Images/globcrop.png, id=346, 224.84pt x 224.84pt>
 File: Images/globcrop.png Graphic file (type png)
 <use Images/globcrop.png>
 Package pdftex.def Info: Images/globcrop.png  used on input line 361.
@@ -1770,10 +1765,6 @@ I'm ignoring this command.
 
 ) (./chapters/04_results.tex [29]
 chapter 4.
-
-LaTeX Warning: Reference `chap:discussion' on page 30 undefined on input line 5
-.
-
 [30
 
 
@@ -1782,46 +1773,46 @@ Overfull \hbox (42.25113pt too wide) in paragraph at lines 12--18
  [] 
  []
 
-<Images/mesh_kf000131.plyc0.png, id=398, 224.84pt x 224.84pt>
+<Images/mesh_kf000131.plyc0.png, id=401, 224.84pt x 224.84pt>
 File: Images/mesh_kf000131.plyc0.png Graphic file (type png)
 <use Images/mesh_kf000131.plyc0.png>
 Package pdftex.def Info: Images/mesh_kf000131.plyc0.png  used on input line 24.
 
 (pdftex.def)             Requested size: 75.28433pt x 75.28497pt.
-<Images/mesh_kf000131.plyc1.png, id=399, 224.84pt x 224.84pt>
+<Images/mesh_kf000131.plyc1.png, id=402, 224.84pt x 224.84pt>
 File: Images/mesh_kf000131.plyc1.png Graphic file (type png)
 <use Images/mesh_kf000131.plyc1.png>
 Package pdftex.def Info: Images/mesh_kf000131.plyc1.png  used on input line 25.
 
 (pdftex.def)             Requested size: 75.28433pt x 75.28497pt.
-<Images/mesh_kf000131.plyc2.png, id=400, 224.84pt x 224.84pt>
+<Images/mesh_kf000131.plyc2.png, id=403, 224.84pt x 224.84pt>
 File: Images/mesh_kf000131.plyc2.png Graphic file (type png)
 <use Images/mesh_kf000131.plyc2.png>
 Package pdftex.def Info: Images/mesh_kf000131.plyc2.png  used on input line 26.
 
 (pdftex.def)             Requested size: 75.28433pt x 75.28497pt.
-<Images/mesh_kf000131.plyc15.png, id=401, 224.84pt x 224.84pt>
+<Images/mesh_kf000131.plyc15.png, id=404, 224.84pt x 224.84pt>
 File: Images/mesh_kf000131.plyc15.png Graphic file (type png)
 <use Images/mesh_kf000131.plyc15.png>
 Package pdftex.def Info: Images/mesh_kf000131.plyc15.png  used on input line 27
 .
 (pdftex.def)             Requested size: 75.28433pt x 75.28497pt.
-<Images/mesh_kf000131c0.png, id=402, 224.84pt x 224.84pt>
+<Images/mesh_kf000131c0.png, id=405, 224.84pt x 224.84pt>
 File: Images/mesh_kf000131c0.png Graphic file (type png)
 <use Images/mesh_kf000131c0.png>
 Package pdftex.def Info: Images/mesh_kf000131c0.png  used on input line 32.
 (pdftex.def)             Requested size: 75.28433pt x 75.28497pt.
-<Images/mesh_kf000131c1.png, id=403, 224.84pt x 224.84pt>
+<Images/mesh_kf000131c1.png, id=406, 224.84pt x 224.84pt>
 File: Images/mesh_kf000131c1.png Graphic file (type png)
 <use Images/mesh_kf000131c1.png>
 Package pdftex.def Info: Images/mesh_kf000131c1.png  used on input line 33.
 (pdftex.def)             Requested size: 75.28433pt x 75.28497pt.
-<Images/mesh_kf000131c2.png, id=404, 224.84pt x 224.84pt>
+<Images/mesh_kf000131c2.png, id=407, 224.84pt x 224.84pt>
 File: Images/mesh_kf000131c2.png Graphic file (type png)
 <use Images/mesh_kf000131c2.png>
 Package pdftex.def Info: Images/mesh_kf000131c2.png  used on input line 34.
 (pdftex.def)             Requested size: 75.28433pt x 75.28497pt.
-<Images/mesh_kf000131c15.png, id=405, 224.84pt x 224.84pt>
+<Images/mesh_kf000131c15.png, id=408, 224.84pt x 224.84pt>
 File: Images/mesh_kf000131c15.png Graphic file (type png)
 <use Images/mesh_kf000131c15.png>
 Package pdftex.def Info: Images/mesh_kf000131c15.png  used on input line 35.
@@ -1835,17 +1826,17 @@ Overfull \hbox (46.93774pt too wide) in paragraph at lines 46--55
  [] 
  []
 
-<Images/psnr_abl_mv.png, id=417, 722.7pt x 216.81pt>
+<Images/psnr_abl_mv.png, id=419, 722.7pt x 216.81pt>
 File: Images/psnr_abl_mv.png Graphic file (type png)
 <use Images/psnr_abl_mv.png>
 Package pdftex.def Info: Images/psnr_abl_mv.png  used on input line 63.
 (pdftex.def)             Requested size: 338.7824pt x 101.63605pt.
-<Images/SSIM_abl_mv.png, id=419, 722.7pt x 216.81pt>
+<Images/SSIM_abl_mv.png, id=421, 722.7pt x 216.81pt>
 File: Images/SSIM_abl_mv.png Graphic file (type png)
 <use Images/SSIM_abl_mv.png>
 Package pdftex.def Info: Images/SSIM_abl_mv.png  used on input line 68.
 (pdftex.def)             Requested size: 338.7824pt x 101.63605pt.
-<Images/lpips_abl_mv.png, id=420, 722.7pt x 216.81pt>
+<Images/lpips_abl_mv.png, id=422, 722.7pt x 216.81pt>
 File: Images/lpips_abl_mv.png Graphic file (type png)
 <use Images/lpips_abl_mv.png>
 Package pdftex.def Info: Images/lpips_abl_mv.png  used on input line 72.
@@ -1858,32 +1849,32 @@ Underfull \hbox (badness 10000) in paragraph at lines 66--74
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-<Images/mv/gsrender000256.png, id=421, 1230.5975pt x 371.3875pt>
+<Images/mv/gsrender000256.png, id=423, 1230.5975pt x 371.3875pt>
 File: Images/mv/gsrender000256.png Graphic file (type png)
 <use Images/mv/gsrender000256.png>
 Package pdftex.def Info: Images/mv/gsrender000256.png  used on input line 81.
 (pdftex.def)             Requested size: 184.4515pt x 55.66605pt.
-<Images/sv/gsrender000256.png, id=422, 1230.5975pt x 371.3875pt>
+<Images/sv/gsrender000256.png, id=424, 1230.5975pt x 371.3875pt>
 File: Images/sv/gsrender000256.png Graphic file (type png)
 <use Images/sv/gsrender000256.png>
 Package pdftex.def Info: Images/sv/gsrender000256.png  used on input line 82.
 (pdftex.def)             Requested size: 184.4515pt x 55.66605pt.
-<Images/mv/gsrender000274.png, id=423, 1230.5975pt x 371.3875pt>
+<Images/mv/gsrender000274.png, id=425, 1230.5975pt x 371.3875pt>
 File: Images/mv/gsrender000274.png Graphic file (type png)
 <use Images/mv/gsrender000274.png>
 Package pdftex.def Info: Images/mv/gsrender000274.png  used on input line 83.
 (pdftex.def)             Requested size: 184.4515pt x 55.66605pt.
-<Images/sv/gsrender000274.png, id=424, 1230.5975pt x 371.3875pt>
+<Images/sv/gsrender000274.png, id=426, 1230.5975pt x 371.3875pt>
 File: Images/sv/gsrender000274.png Graphic file (type png)
 <use Images/sv/gsrender000274.png>
 Package pdftex.def Info: Images/sv/gsrender000274.png  used on input line 84.
 (pdftex.def)             Requested size: 184.4515pt x 55.66605pt.
-<Images/mv/gsrender000300.png, id=425, 1230.5975pt x 371.3875pt>
+<Images/mv/gsrender000300.png, id=427, 1230.5975pt x 371.3875pt>
 File: Images/mv/gsrender000300.png Graphic file (type png)
 <use Images/mv/gsrender000300.png>
 Package pdftex.def Info: Images/mv/gsrender000300.png  used on input line 85.
 (pdftex.def)             Requested size: 184.4515pt x 55.66605pt.
-<Images/sv/gsrender000300.png, id=426, 1230.5975pt x 371.3875pt>
+<Images/sv/gsrender000300.png, id=428, 1230.5975pt x 371.3875pt>
 File: Images/sv/gsrender000300.png Graphic file (type png)
 <use Images/sv/gsrender000300.png>
 Package pdftex.def Info: Images/sv/gsrender000300.png  used on input line 86.
@@ -1898,17 +1889,17 @@ Overfull \hbox (81.43022pt too wide) in paragraph at lines 96--105
 
 [32] [33 <./Images/psnr_abl_mv.png> <./Images/SSIM_abl_mv.png> <./Images/lpips_
 abl_mv.png>]
-<Images/psnr_abl_bg.png, id=446, 722.7pt x 216.81pt>
+<Images/psnr_abl_bg.png, id=448, 722.7pt x 216.81pt>
 File: Images/psnr_abl_bg.png Graphic file (type png)
 <use Images/psnr_abl_bg.png>
 Package pdftex.def Info: Images/psnr_abl_bg.png  used on input line 111.
 (pdftex.def)             Requested size: 338.7824pt x 101.63605pt.
-<Images/SSIM_abl_bg.png, id=447, 722.7pt x 216.81pt>
+<Images/SSIM_abl_bg.png, id=449, 722.7pt x 216.81pt>
 File: Images/SSIM_abl_bg.png Graphic file (type png)
 <use Images/SSIM_abl_bg.png>
 Package pdftex.def Info: Images/SSIM_abl_bg.png  used on input line 116.
 (pdftex.def)             Requested size: 338.7824pt x 101.63605pt.
-<Images/lpips_abl_bg.png, id=448, 722.7pt x 216.81pt>
+<Images/lpips_abl_bg.png, id=450, 722.7pt x 216.81pt>
 File: Images/lpips_abl_bg.png Graphic file (type png)
 <use Images/lpips_abl_bg.png>
 Package pdftex.def Info: Images/lpips_abl_bg.png  used on input line 120.
@@ -1921,34 +1912,34 @@ Underfull \hbox (badness 10000) in paragraph at lines 114--122
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-<Images/bg/gsrender000067.png, id=449, 1230.5975pt x 371.3875pt>
+<Images/bg/gsrender000067.png, id=451, 1230.5975pt x 371.3875pt>
 File: Images/bg/gsrender000067.png Graphic file (type png)
 <use Images/bg/gsrender000067.png>
 Package pdftex.def Info: Images/bg/gsrender000067.png  used on input line 129.
 (pdftex.def)             Requested size: 184.4515pt x 55.66605pt.
-<Images/nobg/gsrender000067.png, id=450, 1230.5975pt x 371.3875pt>
+<Images/nobg/gsrender000067.png, id=452, 1230.5975pt x 371.3875pt>
 File: Images/nobg/gsrender000067.png Graphic file (type png)
 <use Images/nobg/gsrender000067.png>
 Package pdftex.def Info: Images/nobg/gsrender000067.png  used on input line 130
 .
 (pdftex.def)             Requested size: 184.4515pt x 55.66605pt.
-<Images/bg/gsrender000082.png, id=451, 1230.5975pt x 371.3875pt>
+<Images/bg/gsrender000082.png, id=453, 1230.5975pt x 371.3875pt>
 File: Images/bg/gsrender000082.png Graphic file (type png)
 <use Images/bg/gsrender000082.png>
 Package pdftex.def Info: Images/bg/gsrender000082.png  used on input line 131.
 (pdftex.def)             Requested size: 184.4515pt x 55.66605pt.
-<Images/nobg/gsrender000082.png, id=452, 1230.5975pt x 371.3875pt>
+<Images/nobg/gsrender000082.png, id=454, 1230.5975pt x 371.3875pt>
 File: Images/nobg/gsrender000082.png Graphic file (type png)
 <use Images/nobg/gsrender000082.png>
 Package pdftex.def Info: Images/nobg/gsrender000082.png  used on input line 132
 .
 (pdftex.def)             Requested size: 184.4515pt x 55.66605pt.
-<Images/bg/gsrender000093.png, id=453, 1230.5975pt x 371.3875pt>
+<Images/bg/gsrender000093.png, id=455, 1230.5975pt x 371.3875pt>
 File: Images/bg/gsrender000093.png Graphic file (type png)
 <use Images/bg/gsrender000093.png>
 Package pdftex.def Info: Images/bg/gsrender000093.png  used on input line 133.
 (pdftex.def)             Requested size: 184.4515pt x 55.66605pt.
-<Images/nobg/gsrender000093.png, id=454, 1230.5975pt x 371.3875pt>
+<Images/nobg/gsrender000093.png, id=456, 1230.5975pt x 371.3875pt>
 File: Images/nobg/gsrender000093.png Graphic file (type png)
 <use Images/nobg/gsrender000093.png>
 Package pdftex.def Info: Images/nobg/gsrender000093.png  used on input line 134
@@ -1982,153 +1973,153 @@ File: Images/gt/000000.png Graphic file (type png)
 <use Images/gt/000000.png>
 Package pdftex.def Info: Images/gt/000000.png  used on input line 287.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/gt/000020.png, id=490, 1230.5975pt x 371.3875pt>
+<Images/gt/000020.png, id=492, 1230.5975pt x 371.3875pt>
 File: Images/gt/000020.png Graphic file (type png)
 <use Images/gt/000020.png>
 Package pdftex.def Info: Images/gt/000020.png  used on input line 288.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/gt/000040.png, id=491, 1230.5975pt x 371.3875pt>
+<Images/gt/000040.png, id=493, 1230.5975pt x 371.3875pt>
 File: Images/gt/000040.png Graphic file (type png)
 <use Images/gt/000040.png>
 Package pdftex.def Info: Images/gt/000040.png  used on input line 289.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/gt/000652.png, id=492, 1230.5975pt x 371.3875pt>
+<Images/gt/000652.png, id=494, 1230.5975pt x 371.3875pt>
 File: Images/gt/000652.png Graphic file (type png)
 <use Images/gt/000652.png>
 Package pdftex.def Info: Images/gt/000652.png  used on input line 290.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/gt/000672.png, id=493, 1230.5975pt x 371.3875pt>
+<Images/gt/000672.png, id=495, 1230.5975pt x 371.3875pt>
 File: Images/gt/000672.png Graphic file (type png)
 <use Images/gt/000672.png>
 Package pdftex.def Info: Images/gt/000672.png  used on input line 291.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/gt/000692.png, id=494, 1230.5975pt x 371.3875pt>
+<Images/gt/000692.png, id=496, 1230.5975pt x 371.3875pt>
 File: Images/gt/000692.png Graphic file (type png)
 <use Images/gt/000692.png>
 Package pdftex.def Info: Images/gt/000692.png  used on input line 292.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/proposed/gsrender000000.png, id=495, 1230.5975pt x 371.3875pt>
+<Images/proposed/gsrender000000.png, id=497, 1230.5975pt x 371.3875pt>
 File: Images/proposed/gsrender000000.png Graphic file (type png)
 <use Images/proposed/gsrender000000.png>
 Package pdftex.def Info: Images/proposed/gsrender000000.png  used on input line
  298.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/proposed/gsrender000020.png, id=496, 1230.5975pt x 371.3875pt>
+<Images/proposed/gsrender000020.png, id=498, 1230.5975pt x 371.3875pt>
 File: Images/proposed/gsrender000020.png Graphic file (type png)
 <use Images/proposed/gsrender000020.png>
 Package pdftex.def Info: Images/proposed/gsrender000020.png  used on input line
  299.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/proposed/gsrender000040.png, id=497, 1230.5975pt x 371.3875pt>
+<Images/proposed/gsrender000040.png, id=499, 1230.5975pt x 371.3875pt>
 File: Images/proposed/gsrender000040.png Graphic file (type png)
 <use Images/proposed/gsrender000040.png>
 Package pdftex.def Info: Images/proposed/gsrender000040.png  used on input line
  300.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/proposed/gsrender000652.png, id=498, 1230.5975pt x 371.3875pt>
+<Images/proposed/gsrender000652.png, id=500, 1230.5975pt x 371.3875pt>
 File: Images/proposed/gsrender000652.png Graphic file (type png)
 <use Images/proposed/gsrender000652.png>
 Package pdftex.def Info: Images/proposed/gsrender000652.png  used on input line
  301.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/proposed/gsrender000672.png, id=499, 1230.5975pt x 371.3875pt>
+<Images/proposed/gsrender000672.png, id=501, 1230.5975pt x 371.3875pt>
 File: Images/proposed/gsrender000672.png Graphic file (type png)
 <use Images/proposed/gsrender000672.png>
 Package pdftex.def Info: Images/proposed/gsrender000672.png  used on input line
  302.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/proposed/gsrender000692.png, id=500, 1230.5975pt x 371.3875pt>
+<Images/proposed/gsrender000692.png, id=502, 1230.5975pt x 371.3875pt>
 File: Images/proposed/gsrender000692.png Graphic file (type png)
 <use Images/proposed/gsrender000692.png>
 Package pdftex.def Info: Images/proposed/gsrender000692.png  used on input line
  303.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/mesh/000000.png, id=501, 1230.5975pt x 371.3875pt>
+<Images/mesh/000000.png, id=503, 1230.5975pt x 371.3875pt>
 File: Images/mesh/000000.png Graphic file (type png)
 <use Images/mesh/000000.png>
 Package pdftex.def Info: Images/mesh/000000.png  used on input line 309.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/mesh/000020.png, id=502, 1230.5975pt x 371.3875pt>
+<Images/mesh/000020.png, id=504, 1230.5975pt x 371.3875pt>
 File: Images/mesh/000020.png Graphic file (type png)
 <use Images/mesh/000020.png>
 Package pdftex.def Info: Images/mesh/000020.png  used on input line 310.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/mesh/000040.png, id=503, 1230.5975pt x 371.3875pt>
+<Images/mesh/000040.png, id=505, 1230.5975pt x 371.3875pt>
 File: Images/mesh/000040.png Graphic file (type png)
 <use Images/mesh/000040.png>
 Package pdftex.def Info: Images/mesh/000040.png  used on input line 311.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/mesh/000652.png, id=504, 1230.5975pt x 371.3875pt>
+<Images/mesh/000652.png, id=506, 1230.5975pt x 371.3875pt>
 File: Images/mesh/000652.png Graphic file (type png)
 <use Images/mesh/000652.png>
 Package pdftex.def Info: Images/mesh/000652.png  used on input line 312.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/mesh/000672.png, id=505, 1230.5975pt x 371.3875pt>
+<Images/mesh/000672.png, id=507, 1230.5975pt x 371.3875pt>
 File: Images/mesh/000672.png Graphic file (type png)
 <use Images/mesh/000672.png>
 Package pdftex.def Info: Images/mesh/000672.png  used on input line 313.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/mesh/000692.png, id=506, 1230.5975pt x 371.3875pt>
+<Images/mesh/000692.png, id=508, 1230.5975pt x 371.3875pt>
 File: Images/mesh/000692.png Graphic file (type png)
 <use Images/mesh/000692.png>
 Package pdftex.def Info: Images/mesh/000692.png  used on input line 314.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/lsg/0000_0000_rgb.png, id=507, 1230.5975pt x 371.3875pt>
+<Images/lsg/0000_0000_rgb.png, id=509, 1230.5975pt x 371.3875pt>
 File: Images/lsg/0000_0000_rgb.png Graphic file (type png)
 <use Images/lsg/0000_0000_rgb.png>
 Package pdftex.def Info: Images/lsg/0000_0000_rgb.png  used on input line 320.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/lsg/0000_0020_rgb.png, id=508, 1230.5975pt x 371.3875pt>
+<Images/lsg/0000_0020_rgb.png, id=510, 1230.5975pt x 371.3875pt>
 File: Images/lsg/0000_0020_rgb.png Graphic file (type png)
 <use Images/lsg/0000_0020_rgb.png>
 Package pdftex.def Info: Images/lsg/0000_0020_rgb.png  used on input line 321.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/lsg/0000_0040_rgb.png, id=509, 1230.5975pt x 371.3875pt>
+<Images/lsg/0000_0040_rgb.png, id=511, 1230.5975pt x 371.3875pt>
 File: Images/lsg/0000_0040_rgb.png Graphic file (type png)
 <use Images/lsg/0000_0040_rgb.png>
 Package pdftex.def Info: Images/lsg/0000_0040_rgb.png  used on input line 322.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/lsg/0650_0002_rgb.png, id=510, 1230.5975pt x 371.3875pt>
+<Images/lsg/0650_0002_rgb.png, id=512, 1230.5975pt x 371.3875pt>
 File: Images/lsg/0650_0002_rgb.png Graphic file (type png)
 <use Images/lsg/0650_0002_rgb.png>
 Package pdftex.def Info: Images/lsg/0650_0002_rgb.png  used on input line 323.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/lsg/0650_0022_rgb.png, id=511, 1230.5975pt x 371.3875pt>
+<Images/lsg/0650_0022_rgb.png, id=513, 1230.5975pt x 371.3875pt>
 File: Images/lsg/0650_0022_rgb.png Graphic file (type png)
 <use Images/lsg/0650_0022_rgb.png>
 Package pdftex.def Info: Images/lsg/0650_0022_rgb.png  used on input line 324.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/lsg/0650_0042_rgb.png, id=512, 1230.5975pt x 371.3875pt>
+<Images/lsg/0650_0042_rgb.png, id=514, 1230.5975pt x 371.3875pt>
 File: Images/lsg/0650_0042_rgb.png Graphic file (type png)
 <use Images/lsg/0650_0042_rgb.png>
 Package pdftex.def Info: Images/lsg/0650_0042_rgb.png  used on input line 325.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/any/000000.png, id=513, 1230.5975pt x 371.3875pt>
+<Images/any/000000.png, id=515, 1230.5975pt x 371.3875pt>
 File: Images/any/000000.png Graphic file (type png)
 <use Images/any/000000.png>
 Package pdftex.def Info: Images/any/000000.png  used on input line 331.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/any/000020.png, id=514, 1230.5975pt x 371.3875pt>
+<Images/any/000020.png, id=516, 1230.5975pt x 371.3875pt>
 File: Images/any/000020.png Graphic file (type png)
 <use Images/any/000020.png>
 Package pdftex.def Info: Images/any/000020.png  used on input line 332.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/any/000040.png, id=515, 1230.5975pt x 371.3875pt>
+<Images/any/000040.png, id=517, 1230.5975pt x 371.3875pt>
 File: Images/any/000040.png Graphic file (type png)
 <use Images/any/000040.png>
 Package pdftex.def Info: Images/any/000040.png  used on input line 333.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/any/000652.png, id=516, 1230.5975pt x 371.3875pt>
+<Images/any/000652.png, id=518, 1230.5975pt x 371.3875pt>
 File: Images/any/000652.png Graphic file (type png)
 <use Images/any/000652.png>
 Package pdftex.def Info: Images/any/000652.png  used on input line 334.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/any/000672.png, id=517, 1230.5975pt x 371.3875pt>
+<Images/any/000672.png, id=519, 1230.5975pt x 371.3875pt>
 File: Images/any/000672.png Graphic file (type png)
 <use Images/any/000672.png>
 Package pdftex.def Info: Images/any/000672.png  used on input line 335.
 (pdftex.def)             Requested size: 120.45953pt x 36.35321pt.
-<Images/any/000692.png, id=518, 1230.5975pt x 371.3875pt>
+<Images/any/000692.png, id=520, 1230.5975pt x 371.3875pt>
 File: Images/any/000692.png Graphic file (type png)
 <use Images/any/000692.png>
 Package pdftex.def Info: Images/any/000692.png  used on input line 336.
@@ -2175,14 +2166,14 @@ chapter 5.
 [40
 
 
-] [41] [42] [43]) (./chapters/06_conclusion.tex [44] [45]
+] [41] [42] [43] [44] [45]) (./chapters/06_conclusion.tex [46]
 chapter 6.
-[46
+[47
 
 
-]) (./chapters/07_attachments.tex [47]
+]) (./chapters/07_attachments.tex [48]
 chapter 7.
-) [48
+) [49
 
 
 ]
@@ -2194,7 +2185,7 @@ Hex_Lab/out/main.lof)
 \tf@lof=\write6
 \openout6 = `main.lof'.
 
- [49
+ [50
 
 
 ]
@@ -2211,7 +2202,7 @@ Hex_Lab/out/main.lot)
 LaTeX Warning: Empty bibliography on input line 67.
 
 No complaints by nag.
-[50
+[51
 
 
 ]
@@ -2238,52 +2229,32 @@ Package logreq Info: Writing requests to 'main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 51538 strings out of 469388
- 1144604 string characters out of 5466080
- 2274525 words of memory out of 5000000
- 78726 multiletter control sequences out of 15000+600000
+ 51544 strings out of 469388
+ 1144636 string characters out of 5466080
+ 2274558 words of memory out of 5000000
+ 78731 multiletter control sequences out of 15000+600000
  712981 words of font info for 472 fonts, out of 8000000 for 9000
  61 hyphenation exceptions out of 8191
  108i,11n,107p,11318b,2389s stack positions out of 10000i,1000n,20000p,200000b,200000s
-
-pdfTeX warning (dest): name{subsection.5.1.5} has been referenced but does not 
-exist, replaced by a fixed one
-
-
-pdfTeX warning (dest): name{subsection.5.1.4} has been referenced but does not 
-exist, replaced by a fixed one
-
-
-pdfTeX warning (dest): name{subsection.5.1.3} has been referenced but does not 
-exist, replaced by a fixed one
-
-
-pdfTeX warning (dest): name{subsection.5.1.2} has been referenced but does not 
-exist, replaced by a fixed one
-
-
-pdfTeX warning (dest): name{subsection.5.1.1} has been referenced but does not 
-exist, replaced by a fixed one
-
- </home/luis/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ectt1095.600pk>
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbsy10.pfb></usr
-/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share
-/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texli
-ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texm
-f-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist
-/fonts/type1/public/mathpazo/fplmb.pfb></usr/share/texlive/texmf-dist/fonts/typ
-e1/public/mathpazo/fplmbb.pfb></usr/share/texlive/texmf-dist/fonts/type1/public
-/mathpazo/fplmbi.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/mathpazo
-/fplmr.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/mathpazo/fplmri.pf
-b></usr/share/texlive/texmf-dist/fonts/type1/urw/palatino/uplb8a.pfb></usr/shar
-e/texlive/texmf-dist/fonts/type1/urw/palatino/uplbi8a.pfb></usr/share/texlive/t
-exmf-dist/fonts/type1/urw/palatino/uplr8a.pfb></usr/share/texlive/texmf-dist/fo
-nts/type1/urw/palatino/uplri8a.pfb>
+ </home/luis/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ectt1095.600p
+k></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbsy10.pfb></u
+sr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/sha
+re/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/tex
+live/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/te
+xmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-di
+st/fonts/type1/public/mathpazo/fplmb.pfb></usr/share/texlive/texmf-dist/fonts/t
+ype1/public/mathpazo/fplmbb.pfb></usr/share/texlive/texmf-dist/fonts/type1/publ
+ic/mathpazo/fplmbi.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/mathpa
+zo/fplmr.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/mathpazo/fplmri.
+pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/palatino/uplb8a.pfb></usr/sh
+are/texlive/texmf-dist/fonts/type1/urw/palatino/uplbi8a.pfb></usr/share/texlive
+/texmf-dist/fonts/type1/urw/palatino/uplr8a.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/urw/palatino/uplri8a.pfb>
 Output written on /home/luis/Desktop/tex/Luismaster/2026_Luis_Master_Thesis/202
-5_Thesis_Templat_Hex_Lab/out/main.pdf (57 pages, 29828524 bytes).
+5_Thesis_Templat_Hex_Lab/out/main.pdf (58 pages, 29830662 bytes).
 PDF statistics:
- 892 PDF objects out of 1000 (max. 8388607)
- 709 compressed objects within 8 object streams
- 195 named destinations out of 1000 (max. 500000)
- 111877 words of extra memory for PDF output out of 128383 (max. 10000000)
+ 915 PDF objects out of 1000 (max. 8388607)
+ 731 compressed objects within 8 object streams
+ 196 named destinations out of 1000 (max. 500000)
+ 111917 words of extra memory for PDF output out of 128383 (max. 10000000)
 

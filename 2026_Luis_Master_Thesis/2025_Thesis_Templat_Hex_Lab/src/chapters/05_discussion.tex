@@ -37,45 +37,101 @@ Figure~\ref{fig:ablbgpcs} illustrates the visual difference, it is clearly visib
 The selected single crop for each center does not guarantee dense Gaussian support over every pixel in every rendered view.
 This is a conveniant division of roles, the Gaussians contribute image-derived details, while the mesh supplies a stable geometric and visual fallback.
 The background does not repair inaccurate Gaussians or add missing Gaussian detail, it reduces the visible impact of gaps in their coverage.
-\subsection{Baseline Comparison}
+\subsection{Baseline and Interpretation}
 
 The baseline comparison illustrates the trade-off between per-scene optimisation, direct feed-forward prediction, and the proposed mesh-guided approach.
+
 The per-scene optimised LGS baseline achieves the strongest image-quality results of the selected baseline methods, with substantially higher PSNR and SSIM and lower LPIPS than the proposed OGS method.
-It also has the lowest standard deviation in several sequences, indicating that its reconstruction quality is more consistent along the scene trajectory.
-Its reported rendering rate is below 0.1\,fps, whereas the proposed method renders at approximately 2.5--3.4\,fps across the listed sequences.
-This comparison supports the intended compromise:
-the proposed pipeline does not match the quality of long per-scene optimisation, but it produces a globally placed representation with much higher reported rendering throughput.
+It has the lowest standard deviation in several sequences, indicating that its reconstruction quality is consistent along the scene trajectory, while still retaining a smaller memory footprint than the feed-forward based approaches.
+In contrast to the proposed OGS method, it is superior in every metric, except for reconstruction time, where it is substantially slower than the proposed method.
+This result is expected, as LGS utilizes entire images and the proposed method is constrained to use image information in places where occupancy data is available.
+the proposed pipeline does not match the quality of long per-scene optimisation, but it produces a globally placed representations at signifficantly higher speed.
 
-The comparison with AnySplat requires a metric-specific interpretation rather than a single overall ranking. In the sequence tables, the proposed method has higher PSNR than AnySplat on every listed sequence. However, AnySplat has higher SSIM and lower LPIPS in those same entries. Consequently, the tables support an advantage for the proposed method in PSNR, but they do not support an unqualified claim that it outperforms AnySplat on all image-quality measures. This difference is important when interpreting visual fidelity: the evaluation metrics capture different aspects of similarity, and their rankings do not coincide. The proposed method's distinct contribution is instead that it uses mesh depth and camera poses to place local predictions into a metric, globally consistent reconstruction. AnySplat is an unposed feed-forward model; its independently predicted subscenes do not, by themselves, provide the metric alignment needed to merge them into the same global map. Thus, the methods differ not only in image scores but also in the reconstruction constraints and output they provide. AnySplat also reports higher rendering rates, around 5.7--5.9\,fps, so the proposed method is not the fastest of the evaluated approaches.
+The comparison with AnySplat is metric-dependent.
+OGS achieves higher PSNR than AnySplat on all nine evaluated sequences, with a sequence-level improvement of approximately 3.0--5.4\,dB.
+In contrast, AnySplat consistently achieves higher SSIM, and it achieves lower LPIPS than OGS on eight of the nine sequences.
+This indicates that the direct feed-forward model preserves structural and perceptual similarity more effectively, while also reconstructing the scene at approximatly twice the speed.
+The higher PSNR of OGS indicates that it is more faithful to the pixel-level appearance of the input images, but this does not necessarily translate to better perceptual quality.
+A direct comparison shows that the proposed OGS method does not improve the perceptual quality of the AnySplat baseline.
+It does however have the advantage of producing a globally positioned reconstruction in metric scale, which AnySplat does not provide.
+Additionally, scenes reconstructed with Anysplat can not be combined easily into a single representation, while the proposed method can integrate multiple submaps into a single scene representation.
+Based on the reported metrics, we can conclude the following: Using the proposed method to inject occupancy information into an unposed feed-forward Gaussian pipeline comes the cost of reduced perceptual quality. In exchange, the proposed method produces a globally positioned reconstruction in metric scale.
 
-Relative to the mesh-only baseline, the proposed method consistently achieves higher PSNR in the sequence-level table, although SSIM and LPIPS do not favour it on every sequence. In the controlled sequence-10 ablation, adding Gaussians with a mesh background improves all three reported metrics over the mesh-only result. The qualitative comparison in Figure~\ref{fig:evaltotal} helps explain the complementarity: the mesh preserves coarse scene structure but lacks some of the fine image appearance represented by the Gaussians. The Gaussian layer can add surface texture and detail, as well as visible scene content around the mesh-supported geometry where that content is represented in the input crops. This should not be interpreted as recovering arbitrary unseen surroundings; the added appearance remains dependent on the coverage and accuracy of the mesh and input images.
+Relative to the mesh-only baseline, OGS consistently achieves higher PSNR, SSIM and LPIPS on all nine sequences.
+This strict improvemnt was expected, as the mesh only baseline is also the background information for the proposed method, and the Gaussian layer adds additional image-derived detail.
+It also confirmes that the OGS method adds additional context to the mesh-only baseline, and that the Gaussian layer is not simply redundant or worse.
 
-The requirement for a mesh is both a constraint and a design choice. It provides the metric geometry and spatial reference needed to resolve ambiguities in a network's local predictions, but it is not inherently tied to a single acquisition method. Depending on the available sensors and mapping system, a registered mesh or occupancy representation could be derived from LiDAR, RGB-D measurements, or a calibrated visual mapping pipeline. Frameworks such as OKVIS-2X may be relevant when their outputs can provide or support construction of the required registered geometry. The present experiments establish the use of mesh submaps as the supporting modality; they do not compare mesh-generation pipelines or demonstrate equivalent results for every possible source of geometry.
+The requirement for a mesh is a constraint, in comparison to other gaussian splatting frameworks.
+It provides the metric geometry and spatial reference needed to resolve ambiguities in a network's local predictions, but it is not inherently tied to a single acquisition method.
+Depending on the available sensors and mapping system, a registered mesh or occupancy representation could be derived from LiDAR, RGB-D measurements, or a calibrated visual mapping pipeline.
+Frameworks such as OKVIS-2X(cite needed) may be relevant when their outputs can provide or support construction of the required registered geometry.
+The present experiments establish the use of mesh submaps as the supporting modality,
+they do not evaluate or compare mesh-generation pipelines or demonstrate equivalent results for every possible source of geometry.
 
+A further contribution of the proposed method is that it can operate as a fitted,
+image-enhanced overlay over the existing mesh layer.
+The mesh remains the stable geometric and visual fallback, while Gaussians can selectively add image detail in occupied regions where higher fidelity is required.
+This is potentially more practical for applications with a time, or computational constraint than reconstructing the full scene at the highest quality,
+because the Gaussian coverage can be concentrated in locally important areas and the remaining scene can continue to rely on efficient mesh rendering.
+The reported OGS rendering rates of 2.5–3.4 fps do not establish complete end-to-end real-time reconstruction,
+but they demonstrate substantially higher reconstruction throughput than per-scene optimisation.
+Rendering quality can also be selectively increased per submap using the multi-view setting in regions that require denser coverage or more consistent observations.
 \section{Limitations}
+The proposed OGS method has several limitations that constrain its current applicability and the interpretation of the reported results.
 
-The method depends directly on the coverage, colour, and geometric accuracy of its mesh submaps. Mesh depth is used to correct the Gaussian scale and position, and the mesh rendering supplies the background wherever Gaussian opacity is low. Missing surfaces can therefore leave regions without reliable geometric anchors, while inaccurate or misregistered surfaces can move Gaussians to incorrect depths or expose an incorrect background. Performance on a different mesh source or at a different resolution cannot be inferred from the current evaluation.
+The method depends on the availability and quality of a mesh representation of the scene, which is used to guide the Gaussian reconstruction and provide a background for rendering.
+Since the baseline experiments are performed using ground truth poses and calibration, the reported results do not establish how the method behaves when these inputs are noisy or estimated at runtime.
+Pose error could affect crop projection, depth alignment and result in allignement discrepancies in the reconstructions.
+Mesh depth is used to correct the Gaussian scale and position, and the mesh rendering supplies the background wherever Gaussian opacity is low.
+Missing surfaces can therefore leave regions without reliable geometric anchors, while inaccurate or misregistered surfaces can move Gaussians to incorrect depths or expose an incorrect background.
+Performance on differing mesh sources and at differing resolution were not evaluated, the results can therefore not guarantee the methods performance with other mesh representations.
 
-Depth correction also relies on interpolating sparse mesh-derived depth ratios across each crop. Interpolation and smoothing produce a dense map, but they do not necessarily respect object boundaries or discontinuities in depth. If an occupancy mesh under-reconstructs a foreground object, samples from the surrounding background may influence the correction across that object. The resulting per-pixel scale can stretch or distort structures such as cars and traffic signs. This limitation is particularly relevant to thin, small, or partially observed objects, for which a sparse geometric representation may not provide enough samples to define the object's true extent.
+Depth correction also relies on interpolating sparse mesh-derived depth ratios across each crop.
+Interpolation and smoothing produce a dense map, but they do not necessarily respect object boundaries.
+In fact, if an occupancy mesh under-reconstructs a foreground object, samples from the surrounding background may influence the correction across that object.
+The resulting per-pixel scale can stretch or distort structures such as cars and traffic signs.
+This limitation is particularly relevant to thin, small, or partially observed objects, for which a sparse geometric representation may not provide enough samples to define the object's true extent.
 
-The pose evaluation is also constrained by its assumptions. Rendering and global placement use ground-truth camera poses and calibration, so the experiments do not establish how the pipeline behaves when poses are noisy or estimated at runtime. Pose error can affect crop projection, depth alignment, stitching, and the final render. Although the feed-forward model predicts camera information, the experiments do not validate a complete reconstruction using only those predicted poses; the reported results therefore should not be taken as evidence that the proposed pipeline is independent of accurate external poses.
+The current pipeline also assumes a static scene.
+Images from different times are combined into submaps, but moving vehicles, cyclists, and pedestrians do not occupy a fixed position across those observations.
+Dynamic content can consequently appear duplicated, blurred, or geometrically inconsistent in the merged representation.
+The use of a mesh background does not remove these temporal inconsistencies when dynamic objects are present in either the mesh or the Gaussian predictions.
+Other approaches, such as dynamic Gaussian splatting (cite needed), may be more appropriate for scenes with significant motion, but they were not evaluated in this work.
 
-The current pipeline assumes a static scene. Images from different times are combined into submaps, but moving vehicles, cyclists, and pedestrians do not occupy a fixed position across those observations. Dynamic content can consequently appear duplicated, blurred, or geometrically inconsistent in the merged representation. The use of a mesh background does not remove these temporal inconsistencies when dynamic objects are present in either the mesh or the Gaussian predictions.
+The temporal plots for the sequence-10 ablations show substantial frame-to-frame variation, and the reported quality is generally stronger in frames close to the beginning of a submap than in later frames.
+This indicates that sequence-level averages conceal local failures and that reconstruction quality is not uniform along a trajectory.
+The likely cause for this variation is that when the crops are selected to cover the mesh submap, earlier frames are prioritized to reduce runtime.
 
-The temporal plots for the sequence-10 ablations show substantial frame-to-frame variation, and the reported quality is generally stronger in earlier frames than in later frames. This indicates that sequence-level averages conceal local failures and that reconstruction quality is not uniform along a trajectory. The current experiments do not identify a single cause for this trend. Changes in mesh coverage, scene content, crop selection, and Gaussian density are plausible factors, but determining their individual effects requires targeted analysis rather than attributing the variation to one factor from the aggregate results alone.
+Evaluation results were extracted using observed frames that were also part of the sequence used to construct the corresponding submaps.
+They therefore evaluate reconstruction of the observed sequence, not generalisation to unseen viewpoints, new environments, or substantially different camera and sensor configurations.
 
-The evaluation is limited to KITTI odometry sequences, with the correction and ablation analyses concentrated on sequence 10. The final comparisons render observed frames that were also part of the imagery used to construct the corresponding submaps. They therefore evaluate reconstruction of the observed sequence, not generalisation to unseen viewpoints, new environments, or substantially different camera and sensor configurations. Furthermore, the baseline set is incomplete: other posed feed-forward Gaussian Splatting methods were not evaluated because of time and resource constraints. The comparisons consequently do not establish how the method ranks against the broader set of approaches that use known camera poses.
-
-Finally, the image metrics provide different and sometimes conflicting rankings. In particular, AnySplat's higher SSIM and lower LPIPS alongside its lower PSNR relative to the proposed method show that no single metric captures all aspects of the visual comparison. The sequence tables should be interpreted alongside the figures and the methods' different outputs, rather than reduced to a universal quality ordering. Broader validation, including perceptual assessment and novel-view tests, would be needed to establish how these metric differences correspond to practical visual quality.
+The evaluation is also limited to KITTI odometry sequences, with the correction and ablation analyses concentrated on sequence 10.
+Furthermore, due to time, software and hardware constraints, other relevant baseline methods, like MVSplat(cite needed) could not be evaluated.
+The comparisons consequently do not establish how the method ranks against the broader set of approaches and a more diverse set of data.
 
 \section{Future Work}
 
-Several extensions follow directly from these limitations. First, the correction pipeline could be evaluated with other pixel-aligned feed-forward Gaussian networks. Models that allow explicit control over primitive density could reduce the number of Gaussians, file size, and rendering cost while preserving useful image detail. A controlled comparison should use the same input crops, meshes, poses, and evaluation procedure, and report both reconstruction quality and resource requirements. Posed feed-forward methods should also be included to clarify the relative benefit of external mesh constraints when camera poses are already available.
+Several extensions follow directly from these limitations.
 
-Second, segmentation or object-aware depth processing could make the correction step more robust around depth discontinuities. Rather than interpolating one smooth depth-correction field across the entire crop, the method could estimate corrections within semantic or instance regions and avoid propagating background depth across object boundaries. This may reduce stretching of under-reconstructed cars, signs, and other foreground objects. Such a change should be tested on objects with varied sizes and partial mesh coverage, since segmentation errors could themselves introduce incorrect boundaries.
+Segmentation or object-aware depth processing could make the correction step more robust around depth discontinuities.
+Rather than interpolating one smooth depth-correction field across the entire crop, the method could estimate corrections within semantic or instance regions and avoid propagating background depth across object boundaries.
+This may reduce distortions of foreground objects.
+Such a change should be tested on objects with varied sizes and partial mesh coverage, since segmentation errors could themselves introduce incorrect boundaries.
 
-Third, dynamic content could be handled separately from the static scene. A future pipeline could detect and mask moving objects before building static Gaussian submaps, or reconstruct them with a time-dependent representation and combine them with the static map at render time. This would avoid integrating inconsistent observations of the same moving object into one fixed location. Evaluation should include sequences with significant motion and measure both static-background quality and dynamic-object consistency.
+Dynamic content could be handled separately from the static scene.
+A future pipeline could detect and mask moving objects before building static Gaussian submaps, or reconstruct them with a time-dependent representation and combine them with the static map at render time.
+This would avoid integrating inconsistent observations of the same moving object into one fixed location.
+Evaluation should include sequences with significant motion and measure both static-background quality and dynamic-object consistency.
 
-Further experiments should vary both the scenes and the source geometry. Evaluating more KITTI sequences and additional driving or outdoor datasets would test whether the findings generalise beyond the current benchmark. Repeating the experiments with meshes of different completeness, resolution, and accuracy would quantify how strongly the method depends on the supporting geometry. Meshes produced from LiDAR, RGB-D sensors, and visual mapping or occupancy systems could be compared where registration and colour information are available. Pose perturbation experiments would similarly establish how much alignment error the correction and stitching stages can tolerate.
+Further experiments should vary both the scenes and the source geometry.
+Evaluating additional driving(wayom dataset cite) or outdoor datasets would test whether the findings generalise beyond the current benchmark.
+Repeating the experiments with meshes of different completeness, resolution, and accuracy would quantify how strongly the method depends on the supporting geometry.
+Meshes produced from LiDAR, RGB-D sensors, or visual mapping could be compared.
 
-Finally, future evaluation should include genuinely unseen camera views and a broader set of baselines, alongside per-frame analysis of difficult regions and later sequence segments. These experiments would distinguish observed-frame reconstruction from novel-view performance, clarify the source of temporal variance, and provide a more complete quality--runtime--storage comparison. Together, they would determine where mesh-guided feed-forward Gaussian reconstruction is most useful and which improvements are needed for deployment on long, dynamic outdoor sequences.
+Future evaluation should include genuinely unseen camera views and a broader set of baselines, alongside per-frame analysis of difficult regions and later sequence segments.
+These experiments would distinguish observed-frame reconstruction from novel-view performance.
+Together, they would determine where mesh-guided feed-forward Gaussian reconstruction is most useful and which improvements are needed for deployment on long, dynamic outdoor sequences.
+
+Finally, the correction pipeline could be evaluated with other pixel-aligned feed-forward Gaussian networks.
+A controlled comparison should use the same input crops, meshes, poses, and evaluation procedure, and report both reconstruction quality and resource requirements.
+Posed feed-forward methods should also be included to clarify the relative benefit of external mesh constraints when camera poses are already available.
