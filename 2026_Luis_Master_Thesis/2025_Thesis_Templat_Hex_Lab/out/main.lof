@@ -3,18 +3,18 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Input images and corresponding crop.}}{20}{figure.caption.9}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces Caption for this figure with two images}}{21}{figure.caption.10}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces Caption for this figure with two images}}{22}{figure.caption.13}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces Input images and corresponding crop.}}{24}{figure.caption.15}%
-\contentsline {figure}{\numberline {3.5}{\ignorespaces Caption for this figure with two images}}{26}{figure.caption.18}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Input images and corresponding crop.}}{22}{figure.caption.9}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Caption for this figure with two images}}{23}{figure.caption.10}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Caption for this figure with two images}}{24}{figure.caption.13}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Input images and corresponding crop.}}{26}{figure.caption.15}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Caption for this figure with two images}}{28}{figure.caption.18}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Comparison of input crops and rendered corrected Gaussian crops for selected frames of KITTI sequence 10.}}{31}{figure.caption.26}%
-\contentsline {figure}{\numberline {4.2}{\ignorespaces Frame-wise PSNR, SSIM, and LPIPS comparison of single-view and multi-view Gaussian reconstruction on KITTI sequence 10.}}{33}{figure.caption.27}%
-\contentsline {figure}{\numberline {4.3}{\ignorespaces Visual comparison of selected multi-view and single-view Gaussian reconstructions on KITTI sequence 10.}}{34}{figure.caption.28}%
-\contentsline {figure}{\numberline {4.4}{\ignorespaces Frame-wise PSNR, SSIM, and LPIPS comparison of Gaussian reconstructions with mesh and white backgrounds on KITTI sequence 10.}}{35}{figure.caption.29}%
-\contentsline {figure}{\numberline {4.5}{\ignorespaces Visual comparison of selected Gaussian reconstructions with mesh and white backgrounds on KITTI sequence 10.}}{37}{figure.caption.30}%
-\contentsline {figure}{\numberline {4.6}{\ignorespaces Qualitative comparison of the ground truth and the evaluated reconstruction methods on selected KITTI frames.}}{39}{figure.caption.35}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Comparison of input crops and rendered corrected Gaussian crops for selected frames of KITTI sequence 10.}}{33}{figure.caption.26}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Frame-wise PSNR, SSIM, and LPIPS comparison of single-view and multi-view Gaussian reconstruction on KITTI sequence 10.}}{35}{figure.caption.27}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Visual comparison of selected multi-view and single-view Gaussian reconstructions on KITTI sequence 10.}}{36}{figure.caption.28}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Frame-wise PSNR, SSIM, and LPIPS comparison of Gaussian reconstructions with mesh and white backgrounds on KITTI sequence 10.}}{37}{figure.caption.29}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Visual comparison of selected Gaussian reconstructions with mesh and white backgrounds on KITTI sequence 10.}}{39}{figure.caption.30}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Qualitative comparison of the ground truth and the evaluated reconstruction methods on selected KITTI frames.}}{41}{figure.caption.35}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

@@ -1,34 +1,65 @@
 % !TeX root = ../main.tex
 \chapter{Introduction}\label{chapter:introduction}
-The ability to create and render digital 3D representations is central to applications such as autonomous driving, robotics, augmented reality, architecture, and environmental mapping. In many of these applications, the available input consists of images captured by a moving camera, while the desired output is a spatial representation that can support subsequent viewpoint synthesis and scene understanding. This task, known as novel-view synthesis, requires a model to reconstruct the geometry and appearance of a scene and render images from camera positions that may differ from the original observations.
+The ability to digitally model 3D scenes is central to numerous applications, from autonomous driving and robotics to architecture and medicine(cites needed).
+It is a central task in modern computer vision and an area of rapid scientific advancements and due to its various possible applications, the methods developed are equaly varied in their requirenments, capabilities or intended use.
+
+SLAM archiectures such as OKVIS-2x (cite needed) focus on fast and geometricaly consitent reconstruction of large-scale sequences, but can lack the photorelistic reconstruction qualities of other frameworks.
+For near photorealistic rendering quality 3D Gaussian splatting(cite needed) has recently emerged as a promising technique and offers real time image rendering.
+The speed at which a 3D gaussian splatting model is created is also a significant improvement over comparable techniques(cite needed), it is however not fast enough to be employed for tasks with near real-time requirements.
+The bottleneck of such techniques is presented by a tradeoff. Higher rendering quality or geometric consistency usually require more computational resources.
+In order to bridge this gap, recent 3D Gaussian splatting advancements(cite needed) employ neural networks in order to estimate poses, the required depth structure and gaussians in a single Feed-Forward step directly from the input images.
+This is advantageous because it eliminates the costly process of iteratively optimizing the 3D gaussian structure on input images.
+Such feed-forward architectures are visually performant and require only images as input.
+In comparision, SLAM architectures provide reconstructions with less visual detail, but are generally more geometrically consistent and have advantages in large scale scene reconstruction.
+A system which combines the positive properties of both approaches could eliviate their individual shortcomings and is the essence of what this thesis seeks to acomplish.
+
 
 \section{Background and Context}
-Recent 3D reconstruction methods represent scenes with explicit, implicit, or hybrid structures. Explicit mesh representations provide a well-defined and metrically scaled geometry, but their limited visual detail can make rendered images appear coarse. Neural radiance fields improve visual fidelity by modelling view-dependent appearance in a continuous volume, while 3D Gaussian Splatting represents a scene as a set of anisotropic Gaussian primitives that can be rendered efficiently using rasterisation.
+Recent 3D reconstruction methods represent scenes with explicit, implicit, or hybrid structures.
+Explicit mesh representations provide a well-defined and metrically scaled geometry, but their limited visual detail can make rendered images appear coarse.
+Neural radiance fields improve visual fidelity by modelling view-dependent appearance in a continuous volume, while 3D Gaussian Splatting represents a scene as a set of anisotropic Gaussian primitives that can be rendered efficiently using rasterisation.
 
-Traditional 3D Gaussian Splatting is commonly trained separately for each scene. Structure-from-motion and sparse point clouds provide an initial scene representation, and iterative optimisation then adapts the position, scale, rotation, opacity, and colour of the Gaussian primitives to the training images. Although this procedure can produce visually detailed reconstructions and support real-time rendering, scene-specific optimisation limits the speed at which a new environment can be reconstructed. Feed-forward Gaussian Splatting methods address this limitation by predicting Gaussian parameters in a single network pass. Once trained, these models can reconstruct previously unseen scenes without per-scene optimisation. Existing approaches nevertheless differ in their assumptions about camera poses, calibration, input sparsity, and the scale of the predicted representation.
+Traditional 3D Gaussian Splatting is commonly trained separately for each scene.
+Structure-from-motion and sparse point clouds provide an initial scene representation, and iterative optimisation then adapts the position, scale, rotation, opacity, and colour of the Gaussian primitives to the training images.
+Although this procedure can produce visually detailed reconstructions and support real-time rendering, scene-specific optimisation limits the speed at which a new environment can be reconstructed.
+Feed-forward Gaussian Splatting methods address this limitation by predicting Gaussian parameters in a single network pass.
+Once trained, these models can reconstruct previously unseen scenes without per-scene optimisation.
+Existing approaches nevertheless differ in their assumptions about camera poses, calibration, input sparsity, and the scale of the predicted representation.
 
 \section{Motivation}
-For large outdoor sequences, such as those recorded by a vehicle, a reconstruction method must process changing views efficiently, place the reconstructed scene in a consistent metric coordinate frame, and remain usable over long trajectories. Pure feed-forward reconstruction is potentially fast, but the scale and camera frame predicted by a network are not necessarily aligned with real-world coordinates. Conversely, an available mesh can provide metric geometry and global poses, but may be visually too coarse to reproduce complex appearance.
+For large sequences, such as outdoor scenes recorded by a vehicle, a reconstruction method must process changing views efficiently,
+place the reconstructed scene in a consistent metric coordinate frame and remain usable over long trajectories.
+Pure feed-forward reconstruction with gaussian splatting is fast and has high rendering quality, but the scale and camera frame predicted by a network are not necessarily aligned with real-world coordinates.
+Conversely, an available mesh provided by a SLAM algorithm can provide metric geometry and global poses, but may be visually too coarse to reproduce complex appearance.
+Existing methods such Large-Scale Gaussian Splatting SLAM (LGS)(cite needed) combine the mapping capabilities of SLAM with Gaussian Splatting and are able to produce a visually and geometrically consistent reconstruction large scale scenes.
+Due to its optimisation based nature, the reconstruction time is significant and not viable for applications in time constrained environments, such as autonomous driving.
 
-This thesis investigates whether a mesh reconstruction can serve as geometric and structural guidance for a pretrained feed-forward Gaussian model. The proposed approach uses the mesh to anchor the predicted Gaussian primitives to metric depth and to the global camera frame. It also uses the mesh rendering as a background where the Gaussian reconstruction is incomplete. This design combines the local appearance prediction of a feed-forward model with the metric structure of an occupancy-based mesh and avoids retraining or fine-tuning the neural network.
+A method which combines the advantages of both SLAM and feed forward gaussian splatting, would be highly relevant for methods requiring near real-time capabilities, geomtric consistency and high rendering quality.
 
 \section{Problem Statement}
-The central problem addressed in this thesis is the reconstruction of large-scale outdoor scenes from a sequence of calibrated RGB images and existing mesh submaps. The available information is structured as a sequence of image frames, camera poses, camera intrinsics, and overlapping coloured mesh submaps. The reconstruction should preserve scene appearance while producing a spatially consistent representation in metric coordinates.
+The central problem addressed in this thesis is combining feed-forward gaussian splatting with SLAM based occupancy data.
+Its target application is the reconstruction of large-scale outdoor scenes from a sequence of calibrated RGB images and provided mesh submaps.
+The available information is structured as a sequence of image frames, camera poses, camera intrinsics, and overlapping coloured meshes.
+Reconstruction should preserve scene appearance while producing a spatially consistent representation in metric coordinates.
 
-The problem has three main parts. First, a pretrained feed-forward model generates Gaussian primitives and camera estimates from small image crops, but these predictions use the network's own scale and coordinate convention. Second, the Gaussian predictions must be aligned with the correct image position and the metric geometry of the corresponding mesh submap. Third, local Gaussian reconstructions must be combined and masked to avoid duplication, oversized primitives, and coverage of neighbouring submaps.
+The problem has three main parts.
+First, matching relevant image information to mesh occupancy data.
+Second, a pretrained feed-forward model generates Gaussian primitives and camera estimates, but these predictions use the network's own scale and coordinate convention.
+Third, the Gaussian predictions must be aligned to the metric geometry of the corresponding mesh submap.
 
-The scope of this work is limited to static outdoor scenes with known camera poses and calibration. The main experimental environment is the KITTI odometry benchmark. The pipeline is evaluated on renderings of observed frames within the sequence, because the Gaussian reconstruction is conditioned on the corresponding submap images rather than explicitly trained for cross-sequence generalisation.
+The scope of this work is limited to static outdoor scenes with known camera poses and calibration.
 
 \section{Objectives and Research Questions}
-The objective of this thesis is to develop and evaluate a hybrid reconstruction pipeline that uses pretrained feed-forward Gaussian prediction together with metric mesh geometry. The work aims to determine whether this combination can improve reconstruction quality over a mesh-only representation while preserving faster reconstruction than approaches requiring scene-specific optimisation.
+The objective of this thesis is to develop and evaluate a hybrid reconstruction pipeline that uses pretrained feed-forward Gaussian prediction together with metric mesh geometry.
+The work aims to determine whether this combination can improve reconstruction quality over a mesh-only representation while preserving faster reconstruction than approaches requiring scene-specific optimisation.
 
 The research is guided by the following questions:
 \begin{itemize}
-    \item  How can the extra modality given by mesh occupancy data be leveraged to improve feed-forward Gaussian reconstruction pipelines?
+    \item  How can the extra modality given by mesh occupancy data be leveraged to improve existing feed-forward Gaussian reconstruction pipelines?
     \subitem How can predicted Gaussian primitives be injected with occupancy and depth information from a mesh?
-    \subitem Can the arbitrary scale and position of predicted Gaussians be corrected, in order to allign with a given mesh?
-    \subitem Can a mesh be used to provide a background for Gaussian rendering, in order to improve visual quality?
+    \subitem Can a mesh be used to improve visual quality Gaussian rendering?
     \item  How does the result compare with direct feed-forward reconstruction, per-scene optimised Gaussian Splatting, and mesh rendering on large outdoor scenes?
+
 \end{itemize}
 
 \section{Contributions}

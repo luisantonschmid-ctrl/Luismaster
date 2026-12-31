@@ -19,13 +19,39 @@ The related work chapter is one of the first chapters you should tackle. By read
     \item Master: 4-6 pages
 \end{itemize}
 
-\section{Scene Reconstruction and Rendering}
-\subsection{Definitions}
-Realtime Rendering
-Realtime Reconstruction
-\subsection{Scene Representation}
-Traditional (Mesh, point cloud, voxels)
-Learning Based (NeRF, Gaussian Splatting)
+\section{3D Reconstruction Techniques}
+Three-dimensional (3D) reconstruction recovers digital models of objects and scenes from observations such as images or LiDAR data.
+A survey of 3d reconstruction by Liu et al. [1] categorizes image-based approaches into three families.
+Traditional 3D reconstruction techniques, neural radiance fields, and 3D Gaussian splatting.
+
+\subsection{Traditional 3D reconstruction techniques}
+Traditional 3D reconstruction techniques are algorithms which generally restore 3D structures through geometric matching.
+They have high geometric accuracy and are widely used, but they struggle with weakly textured, transparent or thin structures, are sensitive to lighting and generally assume a static scene [1].
+Algorithms such as Structure from Motion (SfM), produce sparse pointclouds and can accuratly estimate camera poses.
+Multi-View Stereo (MVS) can use multi-view geometry to densify this pointcloud.
+Precise Meshes can then be gererated with algorithms like Poisson surface reconstruction(cite needed).
+In recent years, learning-based methods such as MVSNet [4] were developed to replace eintirely geometric matching with end-to-end depth prediction.
+
+
+\subsection{Neural radiance fields}
+With recent advances in deeplearning and neural networks, Neural Radiance Fields (NeRF) [5] have gained popularity.
+They represent a scene implicitly as a neural network that maps 3D position and viewing direction to colour and density.
+Novel views are synthesised by volume rendering, which does not require an explicit 3D representaion such as meshes or pointclouds.
+Results are highly realistic, but the original method is slow to train and render.
+Following research extend the concept, such as Mip-NeRF [6] which reduces aliasing by casting cones instead of rays.
+Instant-NGP [7] and TensoRF [8] greatly accelerate optimisation using hash encodings and tensor factorisation, respectively.
+Other extensions address sparse input views, for example FreeNeRF [9], and dynamic scenes, for example D-NeRF [10].
+
+\subsection{3D Gaussian splatting}
+3D Gaussian Splatting (3DGS) [11] instead represents a scene explicitly as a set of anisotropic Gaussians, typically initialised from an SfM point cloud.
+Tile-based rasterisation replaces costly ray sampling and enables real-time rendering.
+As it closely relates to the topic of this thesis, the following sections will provide a more detailed overview of 3D Gaussian Splatting and its extensions.
+
+\subsection{Summary}
+The field has progressed from explicit geometric reconstruction, through implicit neural representations, to explicit primitives optimised by differentiable rendering.
+Multi-view geometry remains relevant where meshes and geometric accuracy matter, and often supplies the camera poses for newer methods.
+NeRF and 3DGS prioritise photorealistic view synthesis. Robustness under sparse input, dynamic content and large-scale scenes remain open challenges [1].
+
 
 
 \section{Related Work}
@@ -61,6 +87,18 @@ Jiang et al. introduced AnySplat(cite) as a flexible and efficient feed-forward 
 Miao et al. introduced EVolSplat(cite) as a feed-forward Gaussian splatting method specifically designed for urban and street-view scene reconstruction, distinguishing it from earlier approaches through its use of a global volumetric representation rather than pixel-aligned Gaussian prediction. Instead of independently predicting Gaussians for each input view, EVolSplat aggregates information from multiple frames into a unified 3D volume, multi-view inconsistencies that commonly occur in pixel-aligned feed-forward methods. Given a sequence of posed RGB images as input, the method first obtains metric depth estimates using a pretrained monocular depth estimator and unprojects these estimates into a global point cloud. The resulting point cloud is processed by a sparse 3D convolutional network, which extracts volumetric features and predicts the geometric Gaussian attributes, including position offsets, scale, rotation, and opacity. The color of the gaussian primitives is then predicted with an occlusion aware color prediction head using the nearest reference views as input. In evaluation on the Kitti and waymo datasets, both datasets containing street-view scenes, the model achieved better results than previous generalizable models.
 
 Wang et al. introduced VolSplat(cite) a feed-forward Gaussian splatting framework that aligns the predicted gaussians not to pixels of the input frames, but voxels of a predicted voxel grid. This new approach addresses several limitations of pixel-aligned methods, including view-dependent Gaussian densities, sensitivity to the number of input views and alignment errors caused by occlusions. Given multiple posed images, VolSplat first extracts 2D features using a Transformer-based image encoder and constructs a cost volume for each view through plane sweeping. A depth prediction module estimates depth maps from these cost volumes, which are then used to unproject the 2D features into a common 3D coordinate system, forming a sparse voxel feature grid. A sparse 3D decoder refines this representation and predicts Gaussian parameters for each voxel. The number and spatial distribution of Gaussians are therefore determined by the underlying 3D scene structure rather than being directly tied to the number of input pixels, allowing the method to better adapt the Gaussian density to scene complexity. In evaluation VolSplat achieves state-of-the-art performance while producing more geometrically consistent and view-consistent Gaussian representations than previous feed-forward approaches. Its voxel-aligned formulation represents a shift from predominantly 2D, pixel-aligned Gaussian prediction toward 3D reasoning and adaptive volumetric representation for generalizable models.
+
+\section{SLAM}
+Simultaneous Localisation and Mapping (SLAM) estimates a sensors motion while building a map of a previously unknown environment, and is central to mobile robotics [16].
+Visual-inertial systems such as VINS-Mono [17] and ORB-SLAM3 [18] offer a good compromise between cost and accuracy,
+but their sparse maps lack the geometry needed for many downstream tasks.
+LiDAR-based methods such as FAST-LIO2 [19] provide accurate range measurements at higher sensor cost.
+Dense approaches, from KinectFusion [20] to neural implicit methods such as NICE-SLAM [21], recover richer geometry,
+although scaling them to large environments remains challenging [16].
+OKVIS2-X [16] is a recent example that addresses this gap.
+It is a multi-sensor system, which builds dense volumetric occupancy maps and is scalable to large environments.
+It extends a keyframe-based visual-inertial estimator to seemlesly combined learned or measured depth, LiDAR and satellite positioning.
+The authors report real-time operation and evaluate the system on outdoor sequences of up to 9 km [16].
 
 \section{research gap}
 

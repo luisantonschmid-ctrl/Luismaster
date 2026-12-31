@@ -7,73 +7,76 @@
 \contentsline {section}{\numberline {1.3}Problem Statement}{4}{section.1.3}%
 \contentsline {section}{\numberline {1.4}Objectives and Research Questions}{5}{section.1.4}%
 \contentsline {section}{\numberline {1.5}Contributions}{5}{section.1.5}%
-\contentsline {section}{\numberline {1.6}Thesis Structure}{5}{section.1.6}%
+\contentsline {section}{\numberline {1.6}Thesis Structure}{6}{section.1.6}%
 \contentsline {chapter}{\numberline {2}Related Work}{7}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Scene Reconstruction and Rendering}{8}{section.2.1}%
-\contentsline {subsection}{\numberline {2.1.1}Definitions}{8}{subsection.2.1.1}%
-\contentsline {subsection}{\numberline {2.1.2}Scene Representation}{8}{subsection.2.1.2}%
-\contentsline {section}{\numberline {2.2}Related Work}{8}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}Optimization based Gaussian Splatting}{9}{subsection.2.2.1}%
-\contentsline {subsection}{\numberline {2.2.2}Feed Forward Gaussian Splatting}{9}{subsection.2.2.2}%
-\contentsline {subsubsection}{\nonumberline Pixel-aligned}{10}{subsubsection*.4}%
-\contentsline {subsubsection}{\nonumberline Voxel-aligned}{13}{subsubsection*.5}%
-\contentsline {section}{\numberline {2.3}research gap}{14}{section.2.3}%
-\contentsline {chapter}{\numberline {3}Method}{15}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Overview of Method}{15}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Existing Methods and Baselines}{16}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}3D Gaussian Splatting and Gaussian Parameters}{16}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}AnySplat}{17}{subsection.3.2.2}%
-\contentsline {section}{\numberline {3.3}Materials and Data}{17}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Input Data}{17}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Dataset}{18}{subsection.3.3.2}%
-\contentsline {section}{\numberline {3.4}Proposed Methods and Implementation}{18}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Preprocessing}{18}{subsection.3.4.1}%
-\contentsline {paragraph}{\nonumberline Mesh reduction}{18}{paragraph*.6}%
-\contentsline {paragraph}{\nonumberline Spherical clustering.}{19}{paragraph*.7}%
-\contentsline {paragraph}{\nonumberline Crop selection.}{19}{paragraph*.8}%
-\contentsline {subsection}{\numberline {3.4.2}Gaussian Initialization}{19}{subsection.3.4.2}%
-\contentsline {subsection}{\numberline {3.4.3}Gaussian Correction}{20}{subsection.3.4.3}%
-\contentsline {paragraph}{\nonumberline Normalize pose}{21}{paragraph*.11}%
-\contentsline {paragraph}{\nonumberline Render size correction}{22}{paragraph*.12}%
-\contentsline {paragraph}{\nonumberline Ray re-orientation.}{22}{paragraph*.14}%
-\contentsline {paragraph}{\nonumberline Metric depth correction.}{24}{paragraph*.16}%
-\contentsline {paragraph}{\nonumberline Rigid transformation to the world frame.}{25}{paragraph*.17}%
-\contentsline {subsection}{\numberline {3.4.4}Gaussian Stitching and Masking}{25}{subsection.3.4.4}%
-\contentsline {paragraph}{\nonumberline Overlap removal}{26}{paragraph*.19}%
-\contentsline {paragraph}{\nonumberline Scale postprocessing}{26}{paragraph*.20}%
-\contentsline {paragraph}{\nonumberline Submap overlap removal}{26}{paragraph*.21}%
-\contentsline {subsection}{\numberline {3.4.5}Gaussian Rendering with Mesh Background}{26}{subsection.3.4.5}%
-\contentsline {section}{\numberline {3.5}Experimental Setup and Procedure}{27}{section.3.5}%
-\contentsline {subsection}{\numberline {3.5.1}Implementation Details}{27}{subsection.3.5.1}%
-\contentsline {subsection}{\numberline {3.5.2}Evaluation Pipeline}{27}{subsection.3.5.2}%
-\contentsline {section}{\numberline {3.6}Evaluation and Metrics}{28}{section.3.6}%
-\contentsline {paragraph}{\nonumberline PSNR}{28}{paragraph*.22}%
-\contentsline {paragraph}{\nonumberline SSIM}{28}{paragraph*.23}%
-\contentsline {paragraph}{\nonumberline LPIPS}{28}{paragraph*.24}%
-\contentsline {paragraph}{\nonumberline Other metrics}{29}{paragraph*.25}%
-\contentsline {chapter}{\numberline {4}Results}{30}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Summary}{30}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Evaluation of Gaussian correction}{30}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Ablation}{31}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Multicenter}{31}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}No background}{32}{subsection.4.3.2}%
-\contentsline {section}{\numberline {4.4}Baseline}{34}{section.4.4}%
-\contentsline {subsection}{\numberline {4.4.1}OGS}{34}{subsection.4.4.1}%
-\contentsline {subsection}{\numberline {4.4.2}Anysplat}{35}{subsection.4.4.2}%
-\contentsline {subsection}{\numberline {4.4.3}LGS}{35}{subsection.4.4.3}%
-\contentsline {subsection}{\numberline {4.4.4}Mesh Renders}{37}{subsection.4.4.4}%
-\contentsline {chapter}{\numberline {5}Discussion}{40}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Summery}{40}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Main Discussion}{40}{section.5.2}%
-\contentsline {subsection}{\numberline {5.2.1}Correction}{40}{subsection.5.2.1}%
-\contentsline {subsection}{\numberline {5.2.2}multi-view experiments}{41}{subsection.5.2.2}%
-\contentsline {subsection}{\numberline {5.2.3}mesh-background experiments}{42}{subsection.5.2.3}%
-\contentsline {subsection}{\numberline {5.2.4}Baseline and Interpretation}{42}{subsection.5.2.4}%
-\contentsline {section}{\numberline {5.3}Limitations}{44}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Future Work}{45}{section.5.4}%
-\contentsline {chapter}{\numberline {6}Conclusion}{47}{chapter.6}%
-\contentsline {chapter}{\numberline {7}Attachments}{49}{chapter.7}%
+\contentsline {section}{\numberline {2.1}3D Reconstruction Techniques}{8}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Traditional 3D reconstruction techniques}{8}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Neural radiance fields}{8}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}3D Gaussian splatting}{8}{subsection.2.1.3}%
+\contentsline {subsection}{\numberline {2.1.4}Summary}{9}{subsection.2.1.4}%
+\contentsline {section}{\numberline {2.2}Related Work}{9}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Optimization based Gaussian Splatting}{10}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Feed Forward Gaussian Splatting}{10}{subsection.2.2.2}%
+\contentsline {subsubsection}{\nonumberline Pixel-aligned}{11}{subsubsection*.4}%
+\contentsline {subsubsection}{\nonumberline Voxel-aligned}{14}{subsubsection*.5}%
+\contentsline {section}{\numberline {2.3}SLAM}{15}{section.2.3}%
+\contentsline {section}{\numberline {2.4}research gap}{16}{section.2.4}%
+\contentsline {chapter}{\numberline {3}Method}{17}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Overview of Method}{17}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Existing Methods and Baselines}{18}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}3D Gaussian Splatting and Gaussian Parameters}{18}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}AnySplat}{19}{subsection.3.2.2}%
+\contentsline {section}{\numberline {3.3}Materials and Data}{19}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Input Data}{19}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Dataset}{20}{subsection.3.3.2}%
+\contentsline {section}{\numberline {3.4}Proposed Methods and Implementation}{20}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Preprocessing}{20}{subsection.3.4.1}%
+\contentsline {paragraph}{\nonumberline Mesh reduction}{20}{paragraph*.6}%
+\contentsline {paragraph}{\nonumberline Spherical clustering.}{21}{paragraph*.7}%
+\contentsline {paragraph}{\nonumberline Crop selection.}{21}{paragraph*.8}%
+\contentsline {subsection}{\numberline {3.4.2}Gaussian Initialization}{21}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Gaussian Correction}{22}{subsection.3.4.3}%
+\contentsline {paragraph}{\nonumberline Normalize pose}{23}{paragraph*.11}%
+\contentsline {paragraph}{\nonumberline Render size correction}{24}{paragraph*.12}%
+\contentsline {paragraph}{\nonumberline Ray re-orientation.}{24}{paragraph*.14}%
+\contentsline {paragraph}{\nonumberline Metric depth correction.}{26}{paragraph*.16}%
+\contentsline {paragraph}{\nonumberline Rigid transformation to the world frame.}{27}{paragraph*.17}%
+\contentsline {subsection}{\numberline {3.4.4}Gaussian Stitching and Masking}{27}{subsection.3.4.4}%
+\contentsline {paragraph}{\nonumberline Overlap removal}{28}{paragraph*.19}%
+\contentsline {paragraph}{\nonumberline Scale postprocessing}{28}{paragraph*.20}%
+\contentsline {paragraph}{\nonumberline Submap overlap removal}{28}{paragraph*.21}%
+\contentsline {subsection}{\numberline {3.4.5}Gaussian Rendering with Mesh Background}{28}{subsection.3.4.5}%
+\contentsline {section}{\numberline {3.5}Experimental Setup and Procedure}{29}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Implementation Details}{29}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Evaluation Pipeline}{29}{subsection.3.5.2}%
+\contentsline {section}{\numberline {3.6}Evaluation and Metrics}{30}{section.3.6}%
+\contentsline {paragraph}{\nonumberline PSNR}{30}{paragraph*.22}%
+\contentsline {paragraph}{\nonumberline SSIM}{30}{paragraph*.23}%
+\contentsline {paragraph}{\nonumberline LPIPS}{30}{paragraph*.24}%
+\contentsline {paragraph}{\nonumberline Other metrics}{31}{paragraph*.25}%
+\contentsline {chapter}{\numberline {4}Results}{32}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Summary}{32}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Evaluation of Gaussian correction}{32}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Ablation}{33}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Multicenter}{33}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}No background}{34}{subsection.4.3.2}%
+\contentsline {section}{\numberline {4.4}Baseline}{36}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}OGS}{36}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Anysplat}{37}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}LGS}{37}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}Mesh Renders}{39}{subsection.4.4.4}%
+\contentsline {chapter}{\numberline {5}Discussion}{42}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Summery}{42}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Main Discussion}{42}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Correction}{42}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}multi-view experiments}{43}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}mesh-background experiments}{44}{subsection.5.2.3}%
+\contentsline {subsection}{\numberline {5.2.4}Baseline and Interpretation}{44}{subsection.5.2.4}%
+\contentsline {section}{\numberline {5.3}Limitations}{46}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Future Work}{47}{section.5.4}%
+\contentsline {chapter}{\numberline {6}Conclusion}{49}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Attachments}{51}{chapter.7}%
 \def \@chapapp {\appendixname }
-\contentsline {chapter}{\nonumberline List of Figures}{50}{chapter*.36}%
-\contentsline {chapter}{\nonumberline List of Tables}{51}{chapter*.37}%
+\contentsline {chapter}{\nonumberline List of Figures}{52}{chapter*.36}%
+\contentsline {chapter}{\nonumberline List of Tables}{53}{chapter*.37}%
 \providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 
