@@ -1,11 +1,40 @@
 % !TeX root = ../main.tex
+% Add the above to each chapter to make compiling the PDF easier in some editors.
+
 \chapter{Conclusion}\label{chap:conclusion}
-This thesis presented a hybrid approach to reconstructing large outdoor scenes from calibrated image sequences and mesh submaps. Its purpose was to combine the metric, spatially consistent geometry of a mesh with the appearance detail that a pretrained feed-forward Gaussian Splatting model can predict. The proposed pipeline first selected image crops associated with regions of a mesh submap, initialized Gaussian primitives with AnySplat, and corrected them for render size, projection position, metric depth, and world-frame pose. It then removed overlapping and oversized primitives and composited the corrected Gaussian rendering over the mesh rendering.
+The problem addressed in this thesis was combining the visual reconstruction capabilities of feed-forward gaussian splatting with SLAM based occupancy data as geometric guidance.
+Since generally, feed-forward gaussian splatting methods only require images as input, the motivation was to leverage the additional information provided by a mesh representation to improve the reconstruction quality of feed-forward gaussian splatting methods.
+The central research question was therefore to find a method with which this can be accomplished and to evaluate if the result meets the desired criteria.
+Occupancy-Guided Gaussian Splatting (OGS) was proposed as a solution. It functions by assigning image patches to discrete spaces in a mesh submap, generating gaussian primitives from the patches with AnySplat and alligning them to the mesh geometry.
+The OGS system produces a hybrid representation of gaussians and mesh, at a speed nearly as fast as other standalone feed-forward Gaussian Splatting methods.
 
-The evaluation on KITTI sequence 10 showed that the Gaussian correction step can reconstruct each input crop with a mean PSNR of 19.671\,dB, an SSIM of 0.774, and an LPIPS of 0.173. This result confirms that the correction procedure retains the network's predicted appearance while recovering the crop position and metric scale required for scene integration. The ablation study found that a two-view configuration outperformed the single-view configuration in PSNR, SSIM, and LPIPS, while requiring more execution time. Compositing the Gaussian rendering over the mesh rendering also outperformed a white-background Gaussian rendering in all reported image-quality metrics. These comparisons indicate that both additional views and a structurally informative background can improve the proposed reconstruction.
+The correction procedure was tested on 556 crops from 67 submaps in KITTI sequence 10.
+The corrected Gaussian renders achieved a mean PSNR of 19.671\,dB, an SSIM of 0.774, and an LPIPS of 0.173 relative to the corresponding input crops.
+This result showed that appearance predicted by the feed-forward model can be retained while the primitives are transformed into mesh-aligned metric geometry.
+The ablation results further showed that using a mesh as background improved the single-view Gaussian reconstruction.
+Additionally, the results showed that using two views for each mesh center improved the reconstruction quality, but increased the execution time and representation size.
+The single-view configuration was therefore selected as the more practical balance between reconstruction quality and resource use.
 
-Across the evaluated KITTI odometry sequences, the proposed method achieved higher PSNR and SSIM and lower LPIPS than AnySplat and the mesh-only baseline. The per-scene optimised LSG baseline obtained the highest image quality and lowest LPIPS, as well as a lower standard deviation in several sequences, but it required substantially more reconstruction time. The proposed method reached approximately 2.5--3.4\,fps and therefore provided a faster reconstruction than LSG while remaining slower and larger than a direct feed-forward baseline. Its reconstruction quality was above the tested direct feed-forward and mesh baselines on the evaluated metrics.
+The cross-method evaluation on nine KITTI odometry sequences answered the research question of how OGS performs relative to other methods and is an actual improvement.
+Relative to the mesh-only baseline, OGS improved all three image-quality metrics on every evaluated sequence.
+This confirmed that the Gaussian layer adds appearance information beyond the coarse mesh rather than merely reproducing the mesh.
+The per-scene optimised LSG baseline obtained substantially better image quality, with 19.507--25.461\,dB PSNR, 0.711--0.870 SSIM, and 0.162--0.317 LPIPS.
+It outperformed OGS on every sequence, but was significantly slower than the proposed method.
 
-The main contribution is therefore a mesh-guided correction and stitching procedure for feed-forward Gaussian Splatting. Unlike a purely network-based reconstruction, the method uses existing scene geometry to resolve scale and global-pose ambiguity. Unlike a mesh-only reconstruction, it adds detailed appearance through Gaussian primitives. The results demonstrate the feasibility of this hybrid approach, although the current reconstruction quality remains below scene-specific optimisation and the method is constrained by the coverage and accuracy of the input mesh.
+OGS achieved higher PSNR than AnySplat on every sequence, with sequence means ranging from 11.213 to 12.419\,dB.
+However, AnySplat generally produced higher SSIM and lower LPIPS, while operating at approximately 5.7--5.9\,fps compared with 2.5--3.4\,fps for OGS.
+Thus, OGS improved pixel-level fidelity and produced a globally positioned metric reconstruction,
+but did not improve the perceptual quality of the direct feed-forward baseline. To answer the stated research question, we draw the following conclusion:
+The proposed OGS method does not strictly improve a feed-forward gaussian splatting pipeline.
+It improves it in terms of practicality, by providing a globally positioned, metric reconstruction in the form of submaps, but it does not improve the perceptual quality of the reconstruction, or its execution speed.
 
-Future work can focus on improving Gaussian density control, correcting remaining geometric inconsistencies, and reducing the required representation size. Additional experiments with more scenes and varying mesh quality would clarify the generality of the approach. Overall, the thesis provides an efficient intermediate representation for outdoor scene reconstruction: faster than iterative per-scene optimisation and more detailed than mesh rendering alone.
+The main contribution of this work is a correction procedure that connects pretrained, unposed feed-forward Gaussians to the geometry of an existing mesh representation.
+It has practical application as a fast image-enhancement overlay.
+The remaining limitations include dependence on mesh coverage and accuracy, sensitivity to pose and depth errors, missing support for dynamic objects,
+and evaluation on observed frames in KITTI outdoor sequences. The results do not establish generalisation to unseen viewpoints or other environments.
+
+Future work should test object-aware depth correction, dynamic-object handling, additional outdoor datasets, different mesh sources and resolutions,
+and unseen camera views.
+Additionally, the method should also be evaluated with other pixel-aligned feed-forward Gaussian networks under a shared experimental setup.
+Overall, this thesis demonstrated that mesh occupancy data can provide the geometric structure required to integrate feed-forward Gaussian predictions into a consistent, metric large-scale representation.
+It produced a measurably faster reconstruction than per-scene optimisation and a visually more detailed reconstruction than the mesh baseline.

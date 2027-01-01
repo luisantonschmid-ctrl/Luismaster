@@ -43,11 +43,11 @@ The available information is structured as a sequence of image frames, camera po
 Reconstruction should preserve scene appearance while producing a spatially consistent representation in metric coordinates.
 
 The problem has three main parts.
-First, matching relevant image information to mesh occupancy data.
-Second, a pretrained feed-forward model generates Gaussian primitives and camera estimates, but these predictions use the network's own scale and coordinate convention.
-Third, the Gaussian predictions must be aligned to the metric geometry of the corresponding mesh submap.
+First, matching relevant image information to corresponding mesh occupancy data.
+Second, a pretrained feed-forward model generates Gaussian primitives with arbitrary scale and camera estimates, which must be aligned to the metric geometry of the corresponding mesh submap.
+Third, integrating the aligned Gaussian primitives into a consistent global representation.
 
-The scope of this work is limited to static outdoor scenes with known camera poses and calibration.
+The scope of this work is limited to outdoor scenes with known camera poses and calibration.
 
 \section{Objectives and Research Questions}
 The objective of this thesis is to develop and evaluate a hybrid reconstruction pipeline that uses pretrained feed-forward Gaussian prediction together with metric mesh geometry.
@@ -59,11 +59,17 @@ The research is guided by the following questions:
     \subitem How can predicted Gaussian primitives be injected with occupancy and depth information from a mesh?
     \subitem Can a mesh be used to improve visual quality Gaussian rendering?
     \item  How does the result compare with direct feed-forward reconstruction, per-scene optimised Gaussian Splatting, and mesh rendering on large outdoor scenes?
-
 \end{itemize}
 
 \section{Contributions}
-This thesis makes four main contributions. First, it presents a local-to-global reconstruction pipeline that uses a pretrained feed-forward model to generate Gaussian primitives from image crops and subsequently integrates them into mesh submaps. Second, it introduces a Gaussian correction procedure that accounts for render-size differences, projection-centre shifts, arbitrary predicted depth scale, and the difference between network and world coordinates. Third, it implements overlap removal and scale-based masking for combining local reconstructions into contiguous submaps. Fourth, it provides a quantitative and visual evaluation on KITTI odometry sequences, including comparisons with a mesh baseline, AnySplat, and a per-scene optimised Gaussian Splatting baseline.
+This thesis makes four main contributions.
+First, it implements Occupancy-Guided Gaussian Splatting (OGS), a mesh guided reconstruction pipeline that uses a pretrained feed-forward model to generate Gaussian primitives from image crops and subsequently integrates them into mesh submaps.
+Second, it introduces a Gaussian correction procedure that accounts for render-size differences, projection-centre shifts, arbitrary predicted depth scale.
+Third, its implementation can be easily integrated into existing SLAM pipelines, providing a fast visual enhancement to mesh reconstruction.
+Fourth, it provides a quantitative and visual evaluation on KITTI odometry sequences, including comparisons with a mesh baseline, AnySplat, and LSG.
 
 \section{Thesis Structure}
-Chapter~\ref{chap:rw} reviews scene representations and related work in optimisation-based and feed-forward Gaussian Splatting. Chapter~\ref{chap:method} describes the proposed pipeline, including crop selection, Gaussian initialisation and correction, stitching, masking, and rendering. Chapter~\ref{chap:results} reports the correction accuracy, ablation results, and baseline comparisons. Chapter~\ref{chap:discussion} interprets the findings and discusses limitations and future work, and Chapter~\ref{chap:conclusion} summarises the conclusions.
+Chapter~\ref{chap:rw} reviews scene representations and related work in optimisation-based and feed-forward Gaussian Splatting.
+Chapter~\ref{chap:method} describes the proposed pipeline, including crop selection, Gaussian initialisation and correction, stitching, masking, and rendering.
+Chapter~\ref{chap:results} reports the correction accuracy, ablation results, and baseline comparisons.
+Chapter~\ref{chap:discussion} interprets the findings and discusses limitations and future work, and Chapter~\ref{chap:conclusion} summarises the conclusions.
